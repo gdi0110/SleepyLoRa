@@ -4,6 +4,19 @@ The original parts were designed for resin (SLA) printing. This folder has FDM v
 
 **Status: checked digitally, not yet printed.** Each part was measured and sliced with OrcaSlicer 2.5.5 (Kobra S1, 0.4 mm nozzle, PETG), and the main moving parts were checked together as an assembly. Real fit depends on your filament and calibration, so do the test prints first.
 
+The pictures are computer renderings made from the part files and the sliced print files, not photos of printed parts. Orange means a part was modified for FDM; blue means its original shape. Neighbouring parts shown only for context are grey.
+
+## Gotchas at a glance
+
+| Watch out for | What goes wrong | See |
+|---|---|---|
+| Default wall width on the gears | Teeth print barely attached | [Gear walls](#gear-walls) |
+| Clamp plates printed upright | They are weaker at the thin neck | [Clamp plates](#clamp-plates) |
+| Support left in the Gear Cage or Body | The gears rub, or the cage won't seat | [Cleaning up](#cleaning-up) |
+| Loose or missing motor screws | The gears can lose contact with the arm | [Motor screws](#motor-screws) |
+| Bare plastic pin on Clamp 1 | The pin can snap | [Clamp 1 pin](#clamp-1-pin) |
+| M2 x 6 screws in the clamp | They almost touch the moving arm | [Clamp screws](#clamp-screws) |
+
 ## Before you start
 
 - **Material:** PETG, dried. Print the Body and Cover from the same spool. A light colour stays cooler in the sun.
@@ -17,7 +30,11 @@ The original parts were designed for resin (SLA) printing. This folder has FDM v
 3. **A 20-30 mm slice of the Body and the Cover**, cut in the slicer around the middle of their length and printed upright. They should slide together without force.
 4. **A 25 mm slice of an Actuator arm.** A 2 mm steel dowel should slide along its edge grooves.
 
+![Gear held between two caliper jaws, measured from one tooth tip to the opposite tip. About 7.1 mm is good; over about 7.25 mm, recalibrate](images/measure-test-gear.png)
+
 ## Settings for each part
+
+[See which way up every part goes](images/print-orientation.png).
 
 Files marked **FDM** are in this folder and already turned the right way up. The others are the original files in `3d_prints/`; rotate them as shown.
 
@@ -38,11 +55,24 @@ Files marked **FDM** are in this folder and already turned the right way up. The
 | Clamp Style B | `Clamp Style B.stl` | X +90° | 0.12 | 4, 100% infill | 0 / 0 | None | - | 6 min, 0.7 g |
 
 - You need one Actuator (left or right) and one Clamp Style (A or B) per unit.
-- **The 0.36 mm outer wall matters for the gears.** At the default 0.42 mm, the 10-tooth gear's teeth print as separate islands.
 - Print small parts in groups of four or more so each layer can cool. Print spare 10-tooth gears and bearings.
 - **Cover seam:** paint it onto an outside face, away from the sliding rails.
 
+### Gear walls
+
+Set the outer wall to 0.36 mm for the gears. At the default 0.42 mm, each tooth of the 10-tooth gear prints as its own loop, barely joined to the hub.
+
+![One gear layer sliced two ways. At 0.42 mm every tooth is a separate loop; at 0.36 mm one outline runs around all the teeth](images/gear-wall-width.png)
+
+### Clamp plates
+
+Print Clamp Styles A and B flat, not upright. Upright, the load pulls the layers apart at the thin neck.
+
+![Clamp Style A from the side, printed upright with layers across the thin neck, and printed flat with layers along the plate](images/clamp-layer-direction.png)
+
 ## Cleaning up
+
+![Gear Cage and Body with the support material in green](images/supports-to-remove.png)
 
 - **Gear Cage and Body:** remove all support, especially under the cage roof and in the Body slot where the cage sits.
 - **Body and Cover:** scrape off every trace of brim. The Cover slides over that edge.
@@ -52,12 +82,28 @@ Files marked **FDM** are in this folder and already turned the right way up. The
 
 ## Assembly points that matter
 
-- **Fit both M2 x 16 motor screws and tighten until the motor can't move.** The motor holds the Gear Cage down. If the cage can lift, the gears can lose contact with the arm. If the motor still rocks, add a strip of tape beside it.
-- **Don't rely on the bare plastic pin on Clamp 1.** Use one of these:
-  - *Original Clamp 1:* drill the first 6 mm of the pin hole to 2.0 mm, then fit an M2 x 10 pan-head screw with a 5 mm washer from the pin side.
-  - *`Clamp_1_M3_screw_option.stl`:* replaces the pin with an M3 x 10 button-head screw. Rotation: none. Other settings as Clamp 1. Stop turning at first firm contact.
-  - Either screw head sticks out further than the original pin (about 1.6 mm further for M3). Check there is room at your shutter.
-- **Use M2 x 5 screws for the Style plates.** M2 x 6 would end only about 0.15 mm from the moving arm.
+### Motor screws
+
+**Fit both M2 x 16 screws and tighten until the motor can't move.** The motor holds the Gear Cage down. If the cage can lift, the gears can lose contact with the arm. If the motor still rocks, add a strip of tape beside it.
+
+![Motor sitting in the Gear Cage, with two screws through the Body prongs that clamp it](images/motor-screws.png)
+
+### Clamp 1 pin
+
+**Don't rely on the bare plastic pin.** Use one of these:
+
+- *Original Clamp 1:* drill the first 6 mm of the pin hole to 2.0 mm, then fit an M2 x 10 pan-head screw with a 5 mm washer from the pin side.
+- *`Clamp_1_M3_screw_option.stl`:* replaces the pin with an M3 x 10 button-head screw. Rotation: none. Other settings as Clamp 1. Stop turning at first firm contact.
+
+Either screw head sticks out further than the original pin (about 1.6 mm further for M3). Check there is room at your shutter.
+
+![Clamp 1 cut through the pin: bare plastic pin, original part with an M2 screw, and the optional M3 version](images/clamp-pin.png)
+
+### Clamp screws
+
+**Use M2 x 5 screws for the Style plates.** M2 x 6 would end only about 0.15 mm from the moving arm.
+
+![An M2 x 6 screw ends almost touching the moving arm; an M2 x 5 screw stays about 1.1 mm clear](images/clamp-screw-length.png)
 
 ## What changed from the resin parts
 
@@ -71,6 +117,18 @@ Files marked **FDM** are in this folder and already turned the right way up. The
 | Clamp 1 M3 option | Pin replaced by a screw hole with a stop | Printed pin is weak across its layers |
 
 The Cover, gears, Gear Carrier and Clamp Styles keep their original shape.
+
+### Cover and Body
+
+![Cross-section of the sliding rail: the resin Body leaves 0.10 mm at the tightest point, the FDM Body leaves 0.20 mm](images/cover-rail-clearance.png)
+
+### Actuator arm and steel dowel
+
+![Cross-section of the dowel groove: the resin arm touches the dowel, the FDM arm leaves a 0.20 mm gap](images/dowel-clearance.png)
+
+### Gear Cage
+
+![Gear Cage seen from above with the removed material in red: the V-shaped stop, the last inner tooth on each side, and the outer sides](images/gear-cage-changes.png)
 
 ## Known limits
 

@@ -12,6 +12,8 @@ This was checked digitally by measuring and slicing every part, and by checking 
 
 ## What to print for one actuator
 
+![All the printed parts of one actuator, pulled apart and labelled](FDM_Kobra_S1/images/assembly-overview.png)
+
 Print everything in this table. One full set takes about 6½ hours and 52 g of PETG.
 
 | Part | Qty | File to print | Version | Rotate in slicer | Supports | Time |
@@ -30,6 +32,10 @@ Print everything in this table. One full set takes about 6½ hours and 52 g of P
 | Clamp Style | 1 | **Choose one**, below | Original | X +90° | See below | 6-7 min |
 
 **Every part needs its own slicer settings.** Get them from the [settings table](FDM_Kobra_S1/README.md#settings-for-each-part) before slicing. The default settings will not work for the gears.
+
+### Which way up
+
+![Every part in its printing position on the bed](FDM_Kobra_S1/images/print-orientation.png)
 
 ### Choose one of each
 
@@ -72,8 +78,16 @@ These are the resin versions. Use the modified file instead.
 | M2 x 5 mm countersunk screw | 3 | Clamp Style to Clamp 1 | Yes |
 | M2 x 10 mm pan-head screw and 5 mm washer | 1 | Through the pin on the original Clamp 1. The plastic pin alone is too weak | **No, buy separately** |
 
+These two are the easiest to get wrong:
+
+![Two M2 x 16 screws clamp the motor, which holds the Gear Cage down](FDM_Kobra_S1/images/motor-screws.png)
+
+![Clamp 1 needs a metal screw through its plastic pin](FDM_Kobra_S1/images/clamp-pin.png)
+
 If you print the optional Clamp 1, buy an M3 x 10 mm button-head screw instead of the M2 x 10. The parts list also includes screws that are not covered here.
 
 ## More detail
+
+Check the [gotchas list](FDM_Kobra_S1/README.md#gotchas-at-a-glance) before you start. The pictures are computer renderings, not photos of printed parts.
 
 The [FDM print guide](FDM_Kobra_S1/README.md) covers slicer settings, test prints, cleaning up, assembly, what was changed and the known limits.
