@@ -55,6 +55,7 @@ Files marked **FDM** are in this folder and already turned the right way up. The
 | Clamp Style B | `Clamp Style B.stl` | X +90° | 0.12 | 4, 100% infill | 0 / 0 | None | - | 6 min, 0.7 g |
 
 - You need one Actuator (left or right) and one Clamp Style (A or B) per unit.
+- **Brim:** set *Brim type* to *Outer brim only*, with the width in the table. An inner brim would block the pin holes and bores. Where the table shows "-", choose *No-brim*, not *Auto*.
 - Print small parts in groups of four or more so each layer can cool. Print spare 10-tooth gears and bearings.
 - **Cover seam:** paint it onto an outside face, away from the sliding rails.
 
