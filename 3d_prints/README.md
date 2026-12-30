@@ -1,0 +1,79 @@
+# 3D printed parts
+
+This page lists every file to print for one complete SleepyLoRa actuator on an **FDM (filament) printer**. It was prepared for the Anycubic Kobra S1 Combo with a 0.4 mm nozzle and PETG.
+
+Printing in resin? Use the original STL files in this folder with the [resin printing instructions](3D%20Printing%20Instructions%20for%20SleepyLoRa%20Plantation%20Shutter%20Actuator.pdf).
+
+## Result
+
+**All 14 original parts can be printed on an FDM printer, but six need a modified file.** The original resin versions of those six are likely to bind or, for the USB cover, clip poorly.
+
+This was checked digitally by measuring and slicing every part, and by checking the main moving parts together as an assembly. **Nothing has been test printed yet**, so do the [test prints](FDM_Kobra_S1/README.md#test-prints-do-these-first) before the long ones.
+
+## What to print for one actuator
+
+Print everything in this table. One full set takes about 6½ hours and 52 g of PETG.
+
+| Part | Qty | File to print | Version | Rotate in slicer | Supports | Time |
+|---|---|---|---|---|---|---|
+| Body | 1 | [FDM_Kobra_S1/Body_FDM.stl](FDM_Kobra_S1/Body_FDM.stl) | Modified | None | Yes | 2 h 32 min |
+| Cover | 1 | [Cover.stl](Cover.stl) | Original | Y +90° | Yes | 2 h 06 min |
+| USB cover | 1 | [FDM_Kobra_S1/USB_cover_FDM.stl](FDM_Kobra_S1/USB_cover_FDM.stl) | Modified | None | No | 2 min |
+| Actuator arm | 1 | **Choose one**, below | Modified | None | No | 35 min |
+| Bearing | 1 | [FDM_Kobra_S1/Bearing_FDM.stl](FDM_Kobra_S1/Bearing_FDM.stl) | Modified | None | No | 1 min |
+| Gear Cage | 1 | [FDM_Kobra_S1/Gear_Cage_FDM.stl](FDM_Kobra_S1/Gear_Cage_FDM.stl) | Modified | None | Yes | 39 min |
+| Gear Carrier | 1 | [FDM_Kobra_S1/Gear_Carrier_edge_orientation.stl](FDM_Kobra_S1/Gear_Carrier_edge_orientation.stl) | Original shape, turned for printing | None | No | 10 min |
+| 10-tooth gear A | 1 | [Spur gear 10 teeth A.stl](Spur%20gear%2010%20teeth%20A.stl) | Original | None | No | 3 min |
+| 10-tooth gear B | 1 | [Spur gear 10 teeth B.stl](Spur%20gear%2010%20teeth%20B.stl) | Original | None | No | 3 min |
+| 12-tooth gear | 1 | [Spur gear 12 teeth.stl](Spur%20gear%2012%20teeth.stl) | Original | None | No | 4 min |
+| Clamp 1 | 1 | [Clamp 1.stl](Clamp%201.stl) | Original | X +90° | Yes | 12 min |
+| Clamp Style | 1 | **Choose one**, below | Original | X +90° | See below | 6-7 min |
+
+**Every part needs its own slicer settings.** Get them from the [settings table](FDM_Kobra_S1/README.md#settings-for-each-part) before slicing. The default settings will not work for the gears.
+
+### Choose one of each
+
+| Choice | File to print | Notes |
+|---|---|---|
+| Actuator arm, left | [FDM_Kobra_S1/Actuator_Left_FDM.stl](FDM_Kobra_S1/Actuator_Left_FDM.stl) | For a left-hand installation |
+| Actuator arm, right | [FDM_Kobra_S1/Actuator_Right_FDM.stl](FDM_Kobra_S1/Actuator_Right_FDM.stl) | For a right-hand installation |
+| Clamp Style A | [Clamp Style A.stl](Clamp%20Style%20A.stl) | Curved lips. Supports on |
+| Clamp Style B | [Clamp Style B.stl](Clamp%20Style%20B.stl) | Straight hook. No supports |
+
+Pick the clamp style that fits the edge of your shutter blade.
+
+### Optional
+
+- **Different Clamp 1:** [FDM_Kobra_S1/Clamp_1_M3_screw_option.stl](FDM_Kobra_S1/Clamp_1_M3_screw_option.stl) replaces the original Clamp 1 and uses an M3 x 10 screw instead of the plastic pin. It needs no rotation.
+- **Spares:** print a few extra 10-tooth gears and bearings. They are small, quick to print and the most likely parts to need replacing.
+
+## Do not print these on an FDM printer
+
+These are the resin versions. Use the modified file instead.
+
+| Resin file | Print this instead | Problem with the resin version |
+|---|---|---|
+| `Body.stl` | `FDM_Kobra_S1/Body_FDM.stl` | The Cover would probably bind |
+| `Actuator Left.stl` | `FDM_Kobra_S1/Actuator_Left_FDM.stl` | No clearance on the steel dowels |
+| `Actuator Right.stl` | `FDM_Kobra_S1/Actuator_Right_FDM.stl` | No clearance on the steel dowels |
+| `Gear Cage.stl` | `FDM_Kobra_S1/Gear_Cage_FDM.stl` | No clearance in the Body, and the gears can jam |
+| `bearing.stl` | `FDM_Kobra_S1/Bearing_FDM.stl` | Too tight on its pin and in the arm |
+| `USB cover.stl` | `FDM_Kobra_S1/USB_cover_FDM.stl` | The clip barely catches |
+
+`Gear Carrier.stl` is the right shape, but use the turned copy listed above. The files in `Chitubox_files/` are for resin printers only.
+
+## Screws and pins for the printed parts
+
+| Item | Qty | Where it goes | In the [parts list](../Electronics/BOM.CSV)? |
+|---|---|---|---|
+| M1 x 10 mm steel pin | 2 | 10-tooth gears | Yes |
+| M2 x 20 mm steel dowel | 2 | Body, guiding the actuator arm | Yes |
+| M2 x 16 mm countersunk screw | 2 | Motor. **Both are essential:** the motor holds the Gear Cage in place | Yes |
+| M2 x 5 mm countersunk screw | 3 | Clamp Style to Clamp 1 | Yes |
+| M2 x 10 mm pan-head screw and 5 mm washer | 1 | Through the pin on the original Clamp 1. The plastic pin alone is too weak | **No, buy separately** |
+
+If you print the optional Clamp 1, buy an M3 x 10 mm button-head screw instead of the M2 x 10. The parts list also includes screws that are not covered here.
+
+## More detail
+
+The [FDM print guide](FDM_Kobra_S1/README.md) covers slicer settings, test prints, cleaning up, assembly, what was changed and the known limits.
