@@ -2,7 +2,7 @@
 
 The original parts were designed for resin (SLA) printing. This folder has FDM versions of the parts that needed changes, plus settings for every part.
 
-**Status: two fits have been tested by hand on real prints. The gears turn smoothly, and 30 mm slices of the Body and Cover slide together smoothly with slight play. The full-length Body and Cover, the fit on the real motor, and the other parts are not tested yet.** The settings for the gears, Body and Cover come from those prints (Kobra S1, 0.4 mm nozzle, Kingroon PETG Matte). Everything else was only measured, sliced and checked as an assembly on a computer. Real fit depends on your filament and calibration, so do the test prints first.
+**Status: two fits have been tested by hand on real prints. The gears turn smoothly, and the full-length Body and Cover slide together. The fit on the real motor and the other parts are not tested yet.** The settings for the gears, Body and Cover come from those prints (Kobra S1, 0.4 mm nozzle, Kingroon PETG Matte). Everything else was only measured, sliced and checked as an assembly on a computer. Real fit depends on your filament and calibration, so do the test prints first.
 
 The pictures are computer renderings made from the part files and the sliced print files, not photos of printed parts. Orange means a part was modified for FDM; blue means its original shape. Neighbouring parts shown only for context are grey.
 
@@ -83,7 +83,7 @@ The Cover slides on lengthwise and doesn't snap on from the front. Turn the Body
 | Loose, or a hook pops out | Raise the Cover's XY contour compensation to 0 |
 | Tight | Check for leftover brim first, then lower the Cover's XY contour compensation to -0.10 |
 
-On the test printer, -0.05 on both parts slid smoothly with slight play. The drawing shows the 0.20 mm gap in the models; -0.05 on both parts makes it about 0.30 mm.
+On the test printer, slices printed at -0.05 on both parts slid smoothly with slight play. The full-length parts, printed with the same settings, also slid together. The drawing shows the 0.20 mm gap in the models; -0.05 on both parts makes it about 0.30 mm.
 
 ## Settings for each part
 
@@ -198,7 +198,6 @@ The Cover, gears, Gear Carrier and Clamp Styles keep their original shape.
 
 - **Gear fit needs a well-calibrated printer.** If each surface prints about 0.09 mm or more oversize, the gears jam inside the cage.
 - **A hard motor stall may break the 10-tooth gears.** Estimated tooth stress is at or above the strength of PETG, based on an assumed motor torque.
-- **Full-length Body and Cover: not tested yet.** Only 30 mm slices have been fitted. The full rails are about five times longer, so expect a little more friction.
 - **12-tooth gear on the motor shaft: not tested yet.** If it is loose on the real shaft, reprint it with a smaller hole compensation.
 - **Not tested on a real print:** wear, friction, clip life, long-term heat, and whether the hand-operation (disengage) action feels right.
 - **PLA or PLA+** is fine for a quick fit check but may soften and creep beside sunny glass. **ASA** handles the most heat but warps more easily.
