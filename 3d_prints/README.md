@@ -41,12 +41,14 @@ Print everything in this table. One full set takes about 6½ hours and 52 g of P
 
 | Choice | File to print | Notes |
 |---|---|---|
-| Actuator arm, left | [FDM_Kobra_S1/Actuator_Left_FDM.stl](FDM_Kobra_S1/Actuator_Left_FDM.stl) | For a left-hand installation |
-| Actuator arm, right | [FDM_Kobra_S1/Actuator_Right_FDM.stl](FDM_Kobra_S1/Actuator_Right_FDM.stl) | For a right-hand installation |
+| Actuator arm, left | [FDM_Kobra_S1/Actuator_Left_FDM.stl](FDM_Kobra_S1/Actuator_Left_FDM.stl) | Mounted to the **right** of the slats, arm out of the top |
+| Actuator arm, right | [FDM_Kobra_S1/Actuator_Right_FDM.stl](FDM_Kobra_S1/Actuator_Right_FDM.stl) | Mounted to the **left** of the slats, unit upside down, arm out of the bottom |
 | Clamp Style A | [Clamp Style A.stl](Clamp%20Style%20A.stl) | Curved lips. Supports on |
 | Clamp Style B | [Clamp Style B.stl](Clamp%20Style%20B.stl) | Straight hook. No supports |
 
 Pick the clamp style that fits the edge of your shutter blade.
+
+Left and right of the slats are as seen from inside the room. The left arm matches the installation photo in the [resin printing instructions](3D%20Printing%20Instructions%20for%20SleepyLoRa%20Plantation%20Shutter%20Actuator.pdf). The right arm's position is worked out from its shape, so check it against your shutter before mounting.
 
 ### Optional
 
