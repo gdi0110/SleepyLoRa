@@ -2,7 +2,7 @@
 
 The original parts were designed for resin (SLA) printing. This folder has FDM versions of the parts that needed changes, plus settings for every part.
 
-**Status: the gears have been printed and turn smoothly by hand. Fit on the real motor, and the other parts, are not tested yet.** The gear settings below come from those prints (Kobra S1, 0.4 mm nozzle, Kingroon PETG Matte). Everything else was only measured, sliced and checked as an assembly on a computer. Real fit depends on your filament and calibration, so do the test prints first.
+**Status: two fits have been tested by hand on real prints. The gears turn smoothly, and 30 mm slices of the Body and Cover slide together smoothly with slight play. The full-length Body and Cover, the fit on the real motor, and the other parts are not tested yet.** The settings for the gears, Body and Cover come from those prints (Kobra S1, 0.4 mm nozzle, Kingroon PETG Matte). Everything else was only measured, sliced and checked as an assembly on a computer. Real fit depends on your filament and calibration, so do the test prints first.
 
 The pictures are computer renderings made from the part files and the sliced print files, not photos of printed parts. Orange means a part was modified for FDM; blue means its original shape. Neighbouring parts shown only for context are grey.
 
@@ -30,7 +30,7 @@ The pictures are computer renderings made from the part files and the sliced pri
 
 1. **Six 10-tooth gears on one plate** (about 20 minutes). Don't print one alone, because its layers won't have time to cool. Check that every gear has 10 complete teeth, then measure two of them as described in [Gear size](#gear-size).
 2. **The 12-tooth gear, Gear Carrier and Gear Cage** (about 50 minutes on one plate). Fit them together with two of the 10-tooth gears. The gears should turn freely and the carrier should swing both ways by hand. No pins or motor yet? See [Testing without the hardware](#testing-without-the-hardware).
-3. **A 20-30 mm slice of the Body and the Cover**, cut in the slicer around the middle of their length and printed upright. They should slide together without force.
+3. **A 30 mm slice of the Body and the Cover** (about 40 minutes on one plate). They should slide together smoothly with slight play. See [Body and Cover test slices](#body-and-cover-test-slices).
 4. **A 25 mm slice of an Actuator arm.** A 2 mm steel dowel should slide along its edge grooves.
 
 ### Gear size
@@ -64,6 +64,27 @@ Use the same value for the 12-tooth gear. Don't go higher than you need, because
 
 Turn the key slowly both ways. The gears should turn smoothly, without clicks or tight spots. This doesn't test the fit on the motor shaft or the strength of the teeth.
 
+### Body and Cover test slices
+
+Rotate the parts as shown in the [settings table](#settings-for-each-part), then cut them in the slicer:
+
+- **Body:** keep the piece from 25.5 to 55.5 mm above the plate. Higher up, the slot splits the Body into two loose halves.
+- **Cover:** keep any 30 mm piece from the middle, for example 65 to 95 mm.
+
+Use the same settings as the full parts, but turn supports off. Scrape off the brim, including inside the small channels, before you try the fit.
+
+![The 30 mm test slices as printed, lined up with the Body turned upside down, and slid together, with close-ups of the two rail corners](images/cover-test-fit.png)
+
+The Cover slides on lengthwise and doesn't snap on from the front. Turn the Body upside down from how it printed, or the rails won't line up. Start both corners together and keep the Cover square.
+
+| How it feels | What to do |
+|---|---|
+| Smooth, slight play, and the hooks hold when you pull the Cover sideways | Good, print the full parts |
+| Loose, or a hook pops out | Raise the Cover's XY contour compensation to 0 |
+| Tight | Check for leftover brim first, then lower the Cover's XY contour compensation to -0.10 |
+
+On the test printer, -0.05 on both parts slid smoothly with slight play. The drawing shows the 0.20 mm gap in the models; -0.05 on both parts makes it about 0.30 mm.
+
 ## Settings for each part
 
 [See which way up every part goes](images/print-orientation.png).
@@ -72,8 +93,8 @@ Files marked **FDM** are in this folder and already turned the right way up. The
 
 | Part | File | Rotate | Layer | Walls | XY contour / hole comp. (mm) | Supports | Brim | Time, filament |
 |---|---|---|---|---|---|---|---|---|
-| Body | **FDM** `Body_FDM.stl` | none | 0.20 | Arachne, 2, 100% infill | -0.05 / 0 | Tree, build plate only | 5 mm | 2 h 32 min, 19 g |
-| Cover | `Cover.stl` | Y +90° | 0.20 | Arachne, 2 | -0.05 / 0 | Tree, build plate only | 5 mm | 2 h 06 min, 15 g |
+| Body | **FDM** `Body_FDM.stl` | none | 0.20 | Arachne, 2, 100% infill | **-0.05** / 0.09 | Tree, build plate only | 5 mm | 2 h 32 min, 19 g |
+| Cover | `Cover.stl` | Y +90° | 0.20 | Arachne, 2 | **-0.05** / 0.09 | Tree, build plate only | 5 mm | 2 h 06 min, 15 g |
 | USB cover | **FDM** `USB_cover_FDM.stl` | none | 0.12 | Classic | 0 / 0 | None | - | 2 min, 0.2 g |
 | Actuator Left | **FDM** `Actuator_Left_FDM.stl` | none | 0.12 | Arachne, 4, 40% infill | 0 / 0 | None | - | 35 min, 12 g |
 | Actuator Right | **FDM** `Actuator_Right_FDM.stl` | none | 0.12 | Arachne, 4, 40% infill | 0 / 0 | None | - | 34 min, 11 g |
@@ -87,6 +108,7 @@ Files marked **FDM** are in this folder and already turned the right way up. The
 | Clamp Style B | `Clamp Style B.stl` | X +90° | 0.12 | 4, 100% infill | 0 / 0 | None | - | 6 min, 0.7 g |
 
 - **Hole compensation of 0.09** is the calibrated value for the test printer. Parts with a hole value of 0 in the table have not been printed yet.
+- **Body and Cover on one plate:** about 3 h 10 min and 33 g with the 12-second layer time.
 - You need one Actuator (left or right) and one Clamp Style (A or B) per unit.
 - **Brim:** set *Brim type* to *Outer brim only*, with the width in the table. An inner brim would block the pin holes and bores. Where the table shows "-", choose *No-brim*, not *Auto*.
 - **First layer for the gears:** 0.12 mm high, at 20 mm/s (infill 30 mm/s). Each 10-tooth gear stands on a circle less than 4 mm wide.
@@ -116,7 +138,7 @@ Print Clamp Styles A and B flat, not upright. Upright, the load pulls the layers
 ![Gear Cage and Body with the support material in green](images/supports-to-remove.png)
 
 - **Gear Cage and Body:** remove all support, especially under the cage roof and in the Body slot where the cage sits.
-- **Body and Cover:** scrape off every trace of brim. The Cover slides over that edge.
+- **Body and Cover:** scrape off every trace of brim, and clear the support out of the Cover's USB opening. On the Body, clean the edge of the wide wall about 8 mm up, where a support ends. The Cover slides over that edge.
 - **Gears:** pick out any fine strings between the teeth.
 - **10-tooth gears and Gear Carrier:** clear the pin holes with a 1.0 or 1.1 mm drill bit, turned by hand. Gears must spin freely on the pins. Clear the carrier's centre hole to 3.1 mm and smooth its curved edges.
 - **Bearing:** on the printed Clamp 1 pin, ream it to 3.3 mm if it doesn't spin freely.
@@ -176,6 +198,7 @@ The Cover, gears, Gear Carrier and Clamp Styles keep their original shape.
 
 - **Gear fit needs a well-calibrated printer.** If each surface prints about 0.09 mm or more oversize, the gears jam inside the cage.
 - **A hard motor stall may break the 10-tooth gears.** Estimated tooth stress is at or above the strength of PETG, based on an assumed motor torque.
+- **Full-length Body and Cover: not tested yet.** Only 30 mm slices have been fitted. The full rails are about five times longer, so expect a little more friction.
 - **12-tooth gear on the motor shaft: not tested yet.** If it is loose on the real shaft, reprint it with a smaller hole compensation.
 - **Not tested on a real print:** wear, friction, clip life, long-term heat, and whether the hand-operation (disengage) action feels right.
 - **PLA or PLA+** is fine for a quick fit check but may soften and creep beside sunny glass. **ASA** handles the most heat but warps more easily.
