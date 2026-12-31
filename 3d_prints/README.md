@@ -8,7 +8,7 @@ Printing in resin? Use the original STL files in this folder with the [resin pri
 
 **All 14 original parts can be printed on an FDM printer, but six need a modified file.** The original resin versions of those six are likely to bind or, for the USB cover, clip poorly.
 
-This was checked digitally by measuring and slicing every part, and by checking the main moving parts together as an assembly. **Nothing has been test printed yet**, so do the [test prints](FDM_Kobra_S1/README.md#test-prints-do-these-first) before the long ones.
+This was checked digitally by measuring and slicing every part, and by checking the main moving parts together as an assembly. **So far only the gears have been test printed, and they turn smoothly by hand.** The motor fit and the other parts are untested, so do the [test prints](FDM_Kobra_S1/README.md#test-prints-do-these-first) before the long ones.
 
 ## What to print for one actuator
 
