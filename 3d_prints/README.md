@@ -43,12 +43,23 @@ Print everything in this table. One full set takes about 6½ hours and 52 g of P
 |---|---|---|
 | Actuator arm, left | [FDM_Kobra_S1/Actuator_Left_FDM.stl](FDM_Kobra_S1/Actuator_Left_FDM.stl) | Mounted to the **right** of the slats, arm out of the top |
 | Actuator arm, right | [FDM_Kobra_S1/Actuator_Right_FDM.stl](FDM_Kobra_S1/Actuator_Right_FDM.stl) | Mounted to the **left** of the slats, unit upside down, arm out of the bottom |
-| Clamp Style A | [Clamp Style A.stl](Clamp%20Style%20A.stl) | Curved lips. Supports on |
-| Clamp Style B | [Clamp Style B.stl](Clamp%20Style%20B.stl) | Straight hook. No supports |
+| Clamp Style A | [Clamp Style A.stl](Clamp%20Style%20A.stl) | For a tilt strip with curved, double-scooped notches. Supports on |
+| Clamp Style B | [Clamp Style B.stl](Clamp%20Style%20B.stl) | For a tilt strip with a straight edge. No supports |
 
-Pick the clamp style that fits the edge of your shutter blade.
+**Clamp style:** the clamp grips the thin strip that runs up beside the slats and tilts them together, not the slats themselves. Pick the style that matches that strip, and measure it before printing:
 
-Left and right of the slats are as seen from inside the room. The left arm matches the installation photo in the [resin printing instructions](3D%20Printing%20Instructions%20for%20SleepyLoRa%20Plantation%20Shutter%20Actuator.pdf). The right arm's position is worked out from its shape, so check it against your shutter before mounting.
+| Style | Width inside the clamp | Thickness inside the clamp |
+|---|---|---|
+| A | 5.6 mm, measured at the deepest part of the notch | 2.2 mm |
+| B | 5.6 mm | 3.0 mm |
+
+The strip must be slightly smaller than these sizes. For Style A, the notch must also be at least 19 mm long. If your shutters have a different strip, or a rod down the front, neither style will fit as it is.
+
+![Clamp Style A on a strip with curved notches, and Clamp Style B on a strip with a straight edge, each shown pulled apart, clamped on and cut through](FDM_Kobra_S1/images/clamp-styles.png)
+
+The sizes come from the clamp models. Which strip each style suits is worked out from their shapes and the installation photo, not from the designer's instructions.
+
+**Actuator arm:** left and right of the slats are as seen from inside the room. The left arm matches the installation photo in the [resin printing instructions](3D%20Printing%20Instructions%20for%20SleepyLoRa%20Plantation%20Shutter%20Actuator.pdf). The right arm's position is worked out from its shape, so check it against your shutter before mounting.
 
 ### Optional
 
