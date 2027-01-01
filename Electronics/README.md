@@ -20,6 +20,7 @@ Each device folder contains:
    - Use the KiCad files to view or modify the design.
    - Use the Gerber files to order PCBs from your preferred manufacturer.
    - Use the device-specific BOM to order parts for that device.
+   - For the Slave, order `Blind_SleepyLoRa_Slave-V2_1.zip`. The older `Blind_SleepyLoRa_Slave-V2.zip` needs a wire from GPIO3 to the R1 pad marked `/p1` in KiCad, because the firmware reads the potentiometer reference voltage on GPIO3.
 3. Assemble the PCBs according to the schematics and BOMs.
 
 ## Notes

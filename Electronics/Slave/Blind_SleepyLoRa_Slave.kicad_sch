@@ -583,6 +583,10 @@
     (uuid f01042bd-cd54-4f5c-ab2e-50240df38eda)
   )
 
+  (wire (pts (xy 54.61 35.56) (xy 63.5 35.56))
+    (stroke (width 0) (type default))
+    (uuid 5be50e25-f68b-4675-9ea2-a2070e1c76e8)
+  )
   (wire (pts (xy 54.61 27.94) (xy 63.5 27.94))
     (stroke (width 0) (type default))
     (uuid 03719779-359a-40fc-bcf0-7d906ce87a1c)
@@ -844,6 +848,10 @@
     (uuid ff05e970-f3e8-4c4a-b3da-0d7788a08c9f)
   )
 
+  (label "p1" (at 54.61 35.56 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left bottom))
+    (uuid 34c9138b-b9ed-4b11-8acf-6ad25ef5ce10)
+  )
   (label "Pot_wiper" (at 54.61 38.1 0) (fields_autoplaced)
     (effects (font (size 1.27 1.27)) (justify left bottom))
     (uuid 04d36633-9a46-49ff-a0a4-f18cb6c1d927)
