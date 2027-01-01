@@ -14,10 +14,10 @@ Upload both zips to [JLCPCB](https://cart.jlcpcb.com/quote) in one order. Settin
 
 | Board | File | Needed | Order |
 |---|---|---|---|
-| Master | [Blind_SleepyLoRa-V2_1.zip](Master/Blind_SleepyLoRa-V2_1.zip) | 2 | 5 (minimum) |
+| Master | [Blind_SleepyLoRa-V2_2.zip](Master/Blind_SleepyLoRa-V2_2.zip) | 2 | 5 (minimum) |
 | Slave | [Blind_SleepyLoRa_Slave-V2_1.zip](Slave/Blind_SleepyLoRa_Slave-V2_1.zip) | 4 | 5 (minimum) |
 
-The $30-60 is an estimate for both boards, delivered. Don't order the older slave `V2.zip`, which needs an extra wire.
+The $30-60 is an estimate for both boards, delivered. Don't order the older slave `V2.zip`, which needs an extra wire, or the older master `V2_1.zip`, whose button holes don't fit the button below.
 
 ## Modules, motors and battery
 
@@ -47,8 +47,8 @@ The $30-60 is an estimate for both boards, delivered. Don't order the older slav
 | [Crimp contact, SXH-001T-P0.6](https://www.digikey.com/product-detail/en/jst-sales-america-inc/SXH-001T-P0.6/455-1135-1-ND/527370) | 44 | 60 | $6.00 |
 | [10k resistor, CF14JT10K0](https://www.digikey.com/en/products/detail/stackpole-electronics-inc/CF14JT10K0/1741265) | 26 | 26 | $2.60 |
 | [100 nF capacitor, K104K10X7RF5UH5](https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/K104K10X7RF5UH5/2356879) | 20 | 20 | $6.00 |
-| [2-pin button, EVQ-11L05R](https://www.digikey.com/en/products/detail/panasonic-electronic-components/EVQ-11L05R/259532) (discontinued, check stock) | 2 | 2 | $0.36 |
-| **Total** | | | **$56.62** |
+| [2-pin button, APEM MJTP1250](https://www.digikey.com/en/products/detail/apem-inc/MJTP1250/1798038), for master PCB V2.2 | 2 | 2 | $0.84 |
+| **Total** | | | **$57.10** |
 
 The contacts need a crimping tool, such as [the one the project recommends](https://www.aliexpress.com/item/1005005953582688.html).
 
@@ -82,7 +82,7 @@ The motor's fit in the printed 12-tooth gear is untested, so consider ordering i
 
 These come from a 3D model of both units. Some module sizes are taken from drawings and photos, so measure the real parts before soldering.
 
-- **Master button:** its body overlaps the end of the Heltec board by about 0.4 mm. Test both in place first, then lean the button away from the Heltec as you solder it. Its legs are 5.0 mm apart and the holes 4.5 mm, so squeeze them in slightly.
+- **Master button:** on PCB V2.2 the 6 x 3.5 mm button clears the Heltec by about 1.7 mm and the RS485 module by about 1.1 mm. It goes on the same side as those modules, and either way round works.
 - **Header pins:** trim them to about 2 mm on the cover side of the PCB, at least on the Heltec and the master's RS485 module.
 - **Master capacitors C1 and C2:** they sit on the cover side, so keep them under 6 mm tall.
 - **Master cable:** J2 and J3 carry the same signals. J3 has more room for the wires.

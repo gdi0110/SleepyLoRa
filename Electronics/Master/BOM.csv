@@ -5,7 +5,7 @@ U2,Heltec Wireless stick lite v3,1,https://www.aliexpress.com/item/1005005164155
 U3,Mini DC Boost Converter Board 3.7V to 12V Step Up Board Voltage Regulator PCB Board Electronic Voltage Module,1,https://www.aliexpress.com/item/1005006115043704.html,set to 5v output
 U4,MAX3485 unidirection module 3.3v version,1,https://www.aliexpress.com/item/1005006186051306.html,"5pins 1 side, 3 on other"
 R1,10k 1/4w resistor,1,,
-SW1,Middle 2Pin 6x6x6mm Switch Tactile Push Button ,1,https://www.aliexpress.com/item/1005005917191424.html,
+SW1,"APEM MJTP1250 tactile push button, 6x3.5mm, 5mm tall, 2 pins 6.5mm apart",1,https://www.digikey.com/en/products/detail/apem-inc/MJTP1250/1798038,For PCB V2.2. Boards V2.1 and older use a 2-pin 6x6mm button
 RV1,128mm B10K Single Channel Sliding Potentiometer Stroke 100mm Handle 8mm,1,https://www.aliexpress.com/item/1005005470862119.html,
 "J1, J2, J3",JST XH2.54 4 Pin Terminals Plastic Shell Male Plug ,3,https://www.aliexpress.com/item/1005003422202370.html,
 "C1, C2",100nf Ceramic cap 50v 0.1uf ,2,https://www.aliexpress.com/item/32971478818.html,

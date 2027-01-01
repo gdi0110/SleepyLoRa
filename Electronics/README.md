@@ -20,6 +20,7 @@ Each device folder contains:
    - Use the KiCad files to view or modify the design.
    - Use the Gerber files to order PCBs from your preferred manufacturer.
    - Use the device-specific BOM to order parts for that device.
+   - For the Master, order `Blind_SleepyLoRa-V2_2.zip`. It uses a smaller 6 x 3.5 mm button (APEM MJTP1250) that clears the Heltec board. The older `Blind_SleepyLoRa-V2_1.zip` has holes for a 2-pin 6 x 6 mm button, which overlaps the Heltec slightly.
    - For the Slave, order `Blind_SleepyLoRa_Slave-V2_1.zip`. The older `Blind_SleepyLoRa_Slave-V2.zip` needs a wire from GPIO3 to the R1 pad marked `/p1` in KiCad, because the firmware reads the potentiometer reference voltage on GPIO3.
 3. Assemble the PCBs according to the schematics and BOMs.
 
