@@ -282,6 +282,8 @@ void loop() {
     static uint16_t last_sent_scaled = 0;
     unsigned long now = millis();
 
+    actuator.saveMoveResult();
+
     // UART receive
     while (Serial1.available()) {
         uint8_t b = Serial1.read();
@@ -332,7 +334,7 @@ void loop() {
                             default: break;
                         }
                         LOG_INFO("Target Position: %.1f%% Current Position: %.1f%% \r\n", targetPos / 10.0f, blind_position / 10.0f);
-                        actuator.commandMove(targetPos);
+                        if (set_state != 0x03) actuator.commandMove(targetPos); // stop is complete after abortMove
                         uint8_t status_payload[8] = {0};
                         status_payload[0] = actuator.getCoverState();
                         status_payload[1] = (blind_position >> 8) & 0xFF;

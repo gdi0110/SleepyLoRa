@@ -35,6 +35,7 @@ SleepyLoraGateway is the gateway firmware for the SleepyLora Blinds System. It a
 - Generate and download security keys for the system.
 - Save and reboot the gateway to connect it to your home network and MQTT broker.
 - The gateway will automatically publish device and blind discovery info for Home Assistant.
+- A shutter's *Last Move Status* shows TIMEOUT after a jam. See the [motor control notes](../lib/SleepyLoraCommon/README.md).
 
 ## Communication Protocol
 - **LoRa**: Communicates with master devices using encrypted packets.

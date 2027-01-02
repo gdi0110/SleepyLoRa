@@ -90,7 +90,7 @@ Status: <span id='blindstatus'>{{BLIND_STATUS}}</span> | Calibration: <span id='
           <form method='POST' action='/set_stall' style='margin-top:8px;'>
             <div class="form-row"><label for='EngageThresh'>Engage Threshold:</label><input type='number' step='1' name='EngageThresh' id='EngageThresh' value='{{ENGAGE_THRESH}}'></div>
             <div class="form-row"><label for='EngageSampleCount'>Engage Sample Count:</label><input type='number' min='2' max='20' name='EngageSampleCount' id='EngageSampleCount' value='{{ENGAGE_SAMPLE_COUNT}}'></div>
-            <div class="form-row"><label for='StallThresh'>Stall Threshold:</label><input type='number' step='1' name='StallThresh' id='StallThresh' value='{{STALL_THRESH}}'></div>
+            <div class="form-row"><label for='StallThresh'>Stall Threshold:</label><input type='number' min='1' step='1' name='StallThresh' id='StallThresh' value='{{STALL_THRESH}}'></div>
             <div class="form-row"><label for='StallSamples'>Stall Sample Count:</label><input type='number' min='2' max='20' name='StallSamples' id='StallSamples' value='{{STALL_SAMPLES}}'></div>
             <button type='submit'>Save Detection</button>
           </form>

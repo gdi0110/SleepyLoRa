@@ -15,6 +15,22 @@ const float Ki = 0.001f;  // Integral gain (reduced)
 const float Kd = 0.05f;   // Derivative gain (reduced)
 const float PID_INTEGRAL_MAX = 500.0f; // Anti-windup clamp
 const int PID_DEADBAND = 5; // Deadband for error
+float pidLastDerivative = 0; // Low-pass filtered derivative
+float filteredPwm = 0; // EMA filtered PWM
+
+const uint32_t JAM_TIMEOUT_MS = 1000; // Jam triggers if the arm makes no progress in this time
+const uint32_t MOVE_TIMEOUT_MARGIN_MS = 60000; // MOVING backstop: twice the planned time plus this
+const uint16_t MAX_PROGRESS = 20; // Highest progress (counts per JAM_TIMEOUT_MS) the stall settings can demand
+const int32_t POSITION_TOLERANCE = 20; // Within 2% (of 1000) of a position counts as being there
+const uint32_t MAX_ENGAGE_TIME_MS = 5000; // Also limits the disengage time
+const uint32_t MAX_MOVE_TIME_MS = 300000;
+
+// Holds the state machine lock for the current scope (recursive: calibration calls commandMove from update)
+struct StateLock {
+    SemaphoreHandle_t mutex;
+    explicit StateLock(SemaphoreHandle_t m) : mutex(m) { if (mutex) xSemaphoreTakeRecursive(mutex, portMAX_DELAY); }
+    ~StateLock() { if (mutex) xSemaphoreGiveRecursive(mutex); }
+};
 
 // Static instance pointer for Ticker callback
 BlindMotorController* BlindMotorController::instance = nullptr;
@@ -58,6 +74,7 @@ void BlindMotorController::begin() {
     disengageTimeMs = prefs.getUInt("disengage_time", 1000);
     prefs.end();
     loadAllSettings(); // Load all settings from NVS
+    stateMutex = xSemaphoreCreateRecursiveMutex();
 
     // Set static instance pointer for Ticker callback
     instance = this;
@@ -67,10 +84,6 @@ void BlindMotorController::begin() {
     ewmaTicker.attach_ms(5, []() { if (BlindMotorController::instance) BlindMotorController::instance->samplePositionEWMA(); });
 
     resetEngageDetection();
-    // Initialize stall detection buffer
-    for (uint8_t i = 0; i < STALL_WINDOW_SIZE; ++i) stallSamples[i] = readPositionRaw();
-    stallSampleIdx = 0;
-    stallLastCheckTime = millis();
 }
 
 void BlindMotorController::resetEngageDetection() {
@@ -84,6 +97,7 @@ void BlindMotorController::resetEngageDetection() {
 }
 
 void BlindMotorController::update() {
+    StateLock lock(stateMutex);
 
     if (calibRunning) {
         runCalibrationStep();
@@ -92,17 +106,13 @@ void BlindMotorController::update() {
     uint16_t posRaw = readPositionRaw();
     uint16_t posPercent = calcPositionPercent(posRaw);
 
-    // Update stall detection buffer
-    stallSamples[stallSampleIdx] = posRaw;
-    stallSampleIdx = (stallSampleIdx + 1) % stallSampleCount;
-
     switch (state) {
     case BlindMotorState::IDLE:
-        // Nothing to do
+        stopMotor(); // Nothing to do, the motor must be off
         break;
     case BlindMotorState::ENGAGING: {
         engageSamples[engageSampleIdx] = posRaw;
-        engageSampleIdx = (engageSampleIdx + 1) % 5;
+        engageSampleIdx = (engageSampleIdx + 1) % engageSampleCount;
         // Store in engageHistory (circular buffer)
         this->engageHistory[this->engageHistoryIdx] = posRaw;
         this->engageHistoryIdx = (this->engageHistoryIdx + 1) % 50;
@@ -138,6 +148,14 @@ void BlindMotorController::update() {
                 Serial.println();
             }
         }
+        // A slow arm may not be detected as engaged: don't push it on past the target at full power
+        bool targetPassed = (moveDirection == ActuatorDirection::EXTEND) ? posRaw >= targetRaw : posRaw <= targetRaw;
+        if (!allInDirection && targetPassed && movedRaw() >= (int32_t)stallDeltaThreshold * stallSampleCount) {
+            engageDetectTimeMs = engageTimeMs; // Not detected, calibration skips this value
+            BMOTOR_TIMESTAMP; Serial.printf("[BlindMotor][ENGAGING] Target reached or passed. posRaw=%u, targetRaw=%u\n", posRaw, targetRaw);
+            finishMove(BlindMoveResult::SUCCESS);
+            break;
+        }
         if (allInDirection) {
             engageDetected = true;
             engageDetectTimeMs = millis() - stateEntryTime;
@@ -147,7 +165,7 @@ void BlindMotorController::update() {
             BMOTOR_TIMESTAMP; Serial.printf("[BlindMotor][ENGAGING] Engage detected! engageDetectTimeMs=%lu ms\n", engageDetectTimeMs);
             BMOTOR_TIMESTAMP; Serial.println("[BlindMotor][ENGAGING][HISTORY] Samples this cycle (table):");
             Serial.println("Idx\tValue\tDelta");
-            for (uint8_t i = 0; i < engageSampleFill; ++i) {
+            for (uint8_t i = engageSampleFill > 49 ? engageSampleFill - 49 : 0; i < engageSampleFill; ++i) { // History holds 50
                 uint8_t idx = (this->engageHistoryIdx + 50 - engageSampleFill + i) % 50;
                 uint16_t val = this->engageHistory[idx];
                 int16_t delta = 0;
@@ -165,7 +183,7 @@ void BlindMotorController::update() {
             BMOTOR_TIMESTAMP; Serial.printf("[BlindMotor][ENGAGING] Timeout fallback. engageDetectTimeMs=%lu ms\n", engageDetectTimeMs);
             BMOTOR_TIMESTAMP; Serial.println("[BlindMotor][ENGAGING][HISTORY] Samples this cycle (table):");
             Serial.println("Idx\tValue\tDelta");
-            for (uint8_t i = 0; i < engageSampleFill; ++i) {
+            for (uint8_t i = engageSampleFill > 49 ? engageSampleFill - 49 : 0; i < engageSampleFill; ++i) { // History holds 50
                 uint8_t idx = (this->engageHistoryIdx + 50 - engageSampleFill + i) % 50;
                 uint16_t val = this->engageHistory[idx];
                 int16_t delta = 0;
@@ -180,13 +198,17 @@ void BlindMotorController::update() {
         break;
     }
     case BlindMotorState::MOVING: {
-        static bool firstMovingDebug = true;
-        if (firstMovingDebug) {
+        if (firstMovingUpdate) {
             BMOTOR_TIMESTAMP; Serial.printf("[BlindMotor][MOVING] Entered MOVING state. posRaw=%u, targetRaw=%u, moveDirection=%s\n", posRaw, targetRaw, moveDirection == ActuatorDirection::EXTEND ? "EXTEND" : "RETRACT");
-            firstMovingDebug = false;
+            firstMovingUpdate = false;
             pidIntegral = 0; // Reset PID state on entry
             pidLastError = 0;
             pidLastPos = posRaw;
+            pidLastDerivative = 0;
+            filteredPwm = 0;
+            progressRaw = posRaw;
+            progressTime = millis();
+            wasMotorNeeded = false;
         }
         uint16_t posRaw = readPositionRaw();
         int32_t errorRaw = (int32_t)targetRaw - (int32_t)posRaw;
@@ -209,6 +231,20 @@ void BlindMotorController::update() {
         } else { // RETRACT
             error = (float)posRaw - (float)expectedRaw;
         }
+        // Jam detection: the arm must keep gaining ground in the commanded direction. Noise around a blocked
+        // position can't do that, and slow moves only need minProgress counts per JAM_TIMEOUT_MS.
+        int32_t minProgress = (int32_t)stallDeltaThreshold * stallSampleCount;
+        int32_t gained = (int32_t)posRaw - (int32_t)progressRaw;
+        if (moveDirection == ActuatorDirection::RETRACT) gained = -gained;
+        bool motorNeeded = (error > 5.0f || progress >= 1.0f); // Behind schedule, or the schedule has ended
+        if (gained >= minProgress || (motorNeeded && !wasMotorNeeded)) {
+            progressRaw = posRaw;
+            progressTime = now;
+        }
+        wasMotorNeeded = motorNeeded;
+        // After a reversal the whole clutch gap has to be crossed before the arm can move
+        bool crossingGap = reversedMidMove && movedRaw() < minProgress;
+        bool stalled = now - progressTime > JAM_TIMEOUT_MS + (crossingGap ? disengageTimeMs : 0);
         // PID control (smoothed and clamped)
         float dt = 0.05f; // 50ms update interval (matches pollTicker)
         // --- Use adjustable PID parameters ---
@@ -218,9 +254,8 @@ void BlindMotorController::update() {
         if (pidIntegral < integralMin) pidIntegral = integralMin;
         float rawDerivative = (error - pidLastError) / dt;
         // Low-pass filter derivative
-        static float lastDerivative = 0.0f;
-        lastDerivative = derivAlpha * rawDerivative + (1.0f - derivAlpha) * lastDerivative;
-        float derivative = lastDerivative;
+        pidLastDerivative = derivAlpha * rawDerivative + (1.0f - derivAlpha) * pidLastDerivative;
+        float derivative = pidLastDerivative;
         if (derivative > derivMax) derivative = derivMax;
         if (derivative < derivMin) derivative = derivMin;
         pidOutput = Kp * error + Ki * pidIntegral + Kd * derivative;
@@ -233,9 +268,9 @@ void BlindMotorController::update() {
         if (pwm > pwmMax) pwm = pwmMax;
         if (pwm < pwmMin) pwm = pwmMin;
         // --- Smooth the PWM output with EMA ---
-        static float filteredPwm = 0.0f;
         if (filteredPwm == 0.0f) filteredPwm = (float)pwm; // Initialize on first run
         else filteredPwm = pwmAlpha * (float)pwm + (1.0f - pwmAlpha) * filteredPwm;
+        if (stalled && !motorNeeded) filteredPwm = 0.0f; // Stationary but ahead: wait for the schedule without power
         ledcWrite(pwmChannel, 255 - (int)(filteredPwm + 0.5f));
         // Throttle the [BlindMotor][MOVING] log to print only every 5th call instead of every update.
         static uint16_t movePrintCounter = 0;
@@ -249,15 +284,10 @@ void BlindMotorController::update() {
         debugPrintCounter++;
         if (debugPrintCounter >= 10) {
             BMOTOR_TIMESTAMP;
-            // Direction-aware track status
+            // Track status (error is already direction-aware: positive = behind in both directions)
             const char* trackStatus = "ON_TRACK";
-            if (moveDirection == ActuatorDirection::EXTEND) {
-                if (error > 5.0f) trackStatus = "BEHIND";
-                else if (error < -5.0f) trackStatus = "AHEAD";
-            } else {
-                if (error < -5.0f) trackStatus = "BEHIND";
-                else if (error > 5.0f) trackStatus = "AHEAD";
-            }
+            if (error > 5.0f) trackStatus = "BEHIND";
+            else if (error < -5.0f) trackStatus = "AHEAD";
             Serial.printf("[BlindMotor][CTRLDBG] moveDirection=%s posRaw=%u expectedRaw=%.1f error=%.1f pidOut=%.1f integral=%.1f deriv=%.1f pwm=%d (min=%d max=%d) moveStartRaw=%u targetRaw=%u elapsed=%lu/%lu ms (%.1f%%) [%s]\n",
                 moveDirection == ActuatorDirection::EXTEND ? "EXTEND" : "RETRACT", posRaw, expectedRaw, error, pidOutput, pidIntegral, derivative, pwm, pwmMin, pwmMax, moveStartRaw, targetRaw,
                 (unsigned long)elapsed, (unsigned long)moveDuration, 100.0f * progress, trackStatus);
@@ -267,64 +297,25 @@ void BlindMotorController::update() {
         if ((moveDirection == ActuatorDirection::EXTEND && posRaw >= targetRaw) ||
             (moveDirection == ActuatorDirection::RETRACT && posRaw <= targetRaw)) {
             BMOTOR_TIMESTAMP; Serial.printf("[BlindMotor][MOVING] Target reached or passed. posRaw=%u, targetRaw=%u\n", posRaw, targetRaw);
-            stopMotor();
-            setState(BlindMotorState::DISENGAGING);
-            firstMovingDebug = true; // Reset for next time
+            finishMove(BlindMoveResult::SUCCESS);
+            break;
         }
-        // Robust jam detection: require N consecutive samples in the correct direction to reset jam timer
-        static uint16_t jamSamples[20] = {0}; // Support up to 20 samples
-        static uint8_t jamSampleIdx = 0;
-        static uint32_t jamCountdownExpiry = 0;
-        static const uint32_t JAM_TIMEOUT_MS = 1000; // Jam triggers if not reset in this time
-        // Shift in new sample
-        jamSamples[jamSampleIdx] = posRaw;
-        jamSampleIdx = (jamSampleIdx + 1) % stallSampleCount;
-        bool allInDirection = true;
-        for (int i = 0; i < stallSampleCount - 1; ++i) {
-            int idxA = (jamSampleIdx + i) % stallSampleCount;
-            int idxB = (jamSampleIdx + i + 1) % stallSampleCount;
-            int16_t delta = (int16_t)jamSamples[idxB] - (int16_t)jamSamples[idxA];
-            if (moveDirection == ActuatorDirection::EXTEND) { // EXTEND: expect positive movement
-                if (delta < stallDeltaThreshold) {
-                    allInDirection = false;
-                    break;
-                }
-            } else { // RETRACT: expect negative movement
-                if (delta > -stallDeltaThreshold) {
-                    allInDirection = false;
-                    break;
-                }
-            }
-        }
-        if (allInDirection) {
-            jamCountdownExpiry = millis() + JAM_TIMEOUT_MS;
-        }
-        if (millis() > jamCountdownExpiry && millis() - stateEntryTime > JAM_TIMEOUT_MS) {
-            // Only trigger jam if we are 'behind' the expected position
-            bool isBehind = false;
-            if (moveDirection == ActuatorDirection::EXTEND) {
-                if (error > 5.0f) isBehind = true;
-            } else {
-                if (error < -5.0f) isBehind = true;
-            }
-            if (isBehind) {
-                BMOTOR_TIMESTAMP; Serial.println("[BlindMotor][MOVING] Jam detected (direction-aware, N consecutive samples not seen, and behind target)");
-                stopMotor();
-                setState(BlindMotorState::DISENGAGING);
-            } else {
-                // Not behind, so do not trigger jam
-                jamCountdownExpiry = millis() + JAM_TIMEOUT_MS; // Give more time
-            }
+        bool timedOut = millis() - stateEntryTime > 2 * moveDuration + MOVE_TIMEOUT_MARGIN_MS;
+        if (timedOut || (stalled && motorNeeded)) {
+            // Stopping just short of the target is a normal end of a move (e.g. slats pressed together)
+            int32_t tolerance = labs((int32_t)openLimitRaw - (int32_t)closedLimitRaw) * POSITION_TOLERANCE / 1000;
+            if (tolerance < minProgress) tolerance = minProgress; // At most MAX_PROGRESS
+            bool nearTarget = labs(errorRaw) <= tolerance;
+            BMOTOR_TIMESTAMP; Serial.printf("[BlindMotor][MOVING] %s (%s). posRaw=%u, targetRaw=%u, tolerance=%ld\n",
+                nearTarget ? "Stopped close enough to target" : "Jam detected", timedOut ? "time limit" : "no progress", posRaw, targetRaw, (long)tolerance);
+            finishMove(nearTarget ? BlindMoveResult::SUCCESS : BlindMoveResult::JAMMED);
         }
         break;
     }
     case BlindMotorState::DISENGAGING:
-        if (millis() - stateEntryTime > disengageTimeMs) {
+        if (millis() - stateEntryTime > disengageTimeUsedMs) {
             BMOTOR_TIMESTAMP; Serial.printf("[BlindMotor][DISENGAGING] Disengage time elapsed, stopping motor and going IDLE\n");
-            disengageTimeUsedMs = disengageTimeMs;
             stopMotor();
-            // Log the move here, after disengage time is set
-            logMove(BlindMoveResult::SUCCESS, lastPositionRaw, readPositionRaw(), lastPositionPercent, readPositionPercent(), millis() - stateEntryTime, engageDetectTimeMs, disengageTimeUsedMs);
             setState(BlindMotorState::IDLE);
         }
         break;
@@ -344,13 +335,10 @@ void BlindMotorController::update() {
         }
         break;
     case BlindMotorState::FAULT:
-        stopMotor();
-        logMove(BlindMoveResult::JAMMED, lastPositionRaw, posRaw, lastPositionPercent, posPercent, millis() - stateEntryTime, engageDetectTimeMs, disengageTimeUsedMs);
-        setState(BlindMotorState::DISENGAGING);
+        finishMove(BlindMoveResult::JAMMED);
         break;
     case BlindMotorState::ERROR:
-        stopMotor();
-        setState(BlindMotorState::DISENGAGING);
+        finishMove(BlindMoveResult::ERROR);
         break;
     }
     lastPositionRaw = posRaw;
@@ -358,6 +346,7 @@ void BlindMotorController::update() {
 }
 
 void BlindMotorController::commandMove(uint16_t targetPercent_) {
+    StateLock lock(stateMutex);
     Serial.printf("[BlindMotor][commandMove] ENTRY: targetPercent_=%u\n", targetPercent_);
     if (targetPercent_ > 1000) targetPercent_ = 1000;
     targetPercent = targetPercent_;
@@ -369,25 +358,55 @@ void BlindMotorController::commandMove(uint16_t targetPercent_) {
     // Determine actuator direction: EXTEND (increase raw) or RETRACT (decrease raw)
     uint16_t currentRaw = readPositionRaw();
     Serial.printf("[BlindMotor][commandMove] currentRaw=%u\n", currentRaw);
-    if (targetRaw > currentRaw) {
+    ActuatorDirection previousDirection = moveDirection;
+    // Within 0.5% of travel is at the target: engaging moves the arm further than that, 1% steps still move
+    bool atTarget = labs((int32_t)targetRaw - (int32_t)currentRaw) * 200 <= labs(delta);
+    if (!atTarget && targetRaw > currentRaw) {
         moveDirection = ActuatorDirection::EXTEND;
         Serial.println("[BlindMotor][commandMove] moveDirection: EXTEND");
-    } else if (targetRaw < currentRaw) {
+    } else if (!atTarget && targetRaw < currentRaw) {
         moveDirection = ActuatorDirection::RETRACT;
         Serial.println("[BlindMotor][commandMove] moveDirection: RETRACT");
     } else {
         Serial.println("[BlindMotor][commandMove] Already at target, no move needed.");
+        finishMove(BlindMoveResult::SUCCESS); // Ends a move that is still under way
+        lastMoveResult = BlindMoveResult::SUCCESS;
         return;
     }
+    reversedMidMove = (state != BlindMotorState::IDLE && moveDirection != previousDirection);
     startMove();
     Serial.println("[BlindMotor][commandMove] EXIT");
 }
 
 void BlindMotorController::abortMove() {
+    StateLock lock(stateMutex);
+    calibRunning = false; // Otherwise calibration would start its next move
+    finishMove(BlindMoveResult::ABORTED);
+}
+
+// Distance moved in the commanded direction since the start of the move (negative: moved the other way)
+int32_t BlindMotorController::movedRaw() const {
+    int32_t moved = (int32_t)readPositionRaw() - (int32_t)moveStartRaw;
+    return (moveDirection == ActuatorDirection::EXTEND) ? moved : -moved;
+}
+
+// End the move under way: stop, log the result and disengage. DISENGAGING stops the motor after disengageTimeUsedMs.
+void BlindMotorController::finishMove(BlindMoveResult result) {
+    if (state == BlindMotorState::IDLE || state == BlindMotorState::DISENGAGING) return; // No move under way
     stopMotor();
-    disengageMotor(moveDirection);
-    setState(BlindMotorState::IDLE);
-    logMove(BlindMoveResult::ABORTED, lastPositionRaw, readPositionRaw(), lastPositionPercent, readPositionPercent(), millis() - stateEntryTime, engageDetectTimeMs, disengageTimeUsedMs);
+    disengageTimeUsedMs = disengageTimeMs;
+    // If the arm never moved, the clutch may not have engaged: reversing for longer than the full power push
+    // would engage the other side and drag the slats back. The weaker push in MOVING is left out on purpose,
+    // reversing too little only leaves the clutch nearer the side that is blocked.
+    uint32_t pushedMs = (state == BlindMotorState::ENGAGING) ? millis() - stateEntryTime : engageDetectTimeMs;
+    if (state == BlindMotorState::ENGAGING && reversedMidMove) { // Started engaged on the other side: only reverse past neutral
+        pushedMs = pushedMs > disengageTimeMs ? pushedMs - disengageTimeMs : 0;
+    }
+    if (movedRaw() < (int32_t)stallDeltaThreshold * stallSampleCount && pushedMs < disengageTimeUsedMs) {
+        disengageTimeUsedMs = pushedMs;
+    }
+    logMove(result, moveStartRaw, readPositionRaw(), moveStartPercent, readPositionPercent(), millis() - moveStartTime, engageDetectTimeMs, disengageTimeUsedMs);
+    setState(BlindMotorState::DISENGAGING);
 }
 
 void BlindMotorController::setOpenLimit(uint16_t raw) {
@@ -419,11 +438,30 @@ void BlindMotorController::setDisengageTime(uint32_t ms) {
     saveTiming();
 }
 void BlindMotorController::saveTiming() {
+    clampSettings();
     prefs.begin("blindcfg", false);
     prefs.putUInt("engage_time", engageTimeMs);
     prefs.putUInt("disengage_time", disengageTimeMs);
     prefs.putUInt("move_time_ms", moveTimeMs);
     prefs.end();
+}
+
+// Keep settings in a range the state machine can handle, whether they come from the web portal, NVS or calibration
+void BlindMotorController::clampSettings() {
+    // Negative web input arrives as a huge unsigned value
+    if ((int32_t)engageTimeMs < 0) engageTimeMs = 0;
+    if ((int32_t)disengageTimeMs < 0) disengageTimeMs = 0;
+    if ((int32_t)moveTimeMs < 0) moveTimeMs = 0;
+    if (engageTimeMs > MAX_ENGAGE_TIME_MS) engageTimeMs = MAX_ENGAGE_TIME_MS;
+    if (disengageTimeMs > MAX_ENGAGE_TIME_MS) disengageTimeMs = MAX_ENGAGE_TIME_MS;
+    if (moveTimeMs > MAX_MOVE_TIME_MS) moveTimeMs = MAX_MOVE_TIME_MS;
+    if (stallDeltaThreshold < 1) stallDeltaThreshold = 1; // 0 would accept a blocked arm as moving
+    if (stallSampleCount < 2) stallSampleCount = 2;
+    if (stallSampleCount > 20) stallSampleCount = 20;
+    // Demanding more progress than a healthy slow move makes would stop it as a jam
+    if (stallDeltaThreshold > MAX_PROGRESS / stallSampleCount) stallDeltaThreshold = MAX_PROGRESS / stallSampleCount;
+    if (engageSampleCount < 2) engageSampleCount = 2;
+    if (engageSampleCount > 20) engageSampleCount = 20;
 }
 
 void BlindMotorController::loadAllSettings() {
@@ -451,7 +489,10 @@ void BlindMotorController::loadAllSettings() {
     pwmAlpha = prefs.getFloat("pid_palpha", 0.25f);
     stallSampleCount = prefs.getUChar("stall_samples", 3);
     engageSampleCount = prefs.getUChar("engSampCnt", 5); // New setting for engage sample count (short key)
+    lastMoveResult = (BlindMoveResult)prefs.getUChar("last_result", (uint8_t)BlindMoveResult::NONE);
+    savedMoveResult = lastMoveResult;
     prefs.end();
+    clampSettings();
 }
 
 void BlindMotorController::saveAllSettings() {
@@ -527,6 +568,7 @@ void BlindMotorController::samplePositionEWMA() {
 
 
 void BlindMotorController::startMove() {
+    stopMotor(); // May still be driving for a previous move
     unjamAttempts = 0;
     resetEngageDetection();
     setState(BlindMotorState::ENGAGING);
@@ -626,15 +668,17 @@ void BlindMotorController::setState(BlindMotorState newState) {
         case BlindMotorState::ERROR: newStateStr = "ERROR"; break;
     }
     Serial.printf("[BlindMotor] State change: %s -> %s\n", oldStateStr, newStateStr);
-    // Only call engage/disengage if the state is actually changing
-    if (state != newState) {
+    // Only call engage/disengage if the state is actually changing (a new move always engages again)
+    if (state != newState || newState == BlindMotorState::ENGAGING) {
         state = newState;
         stateEntryTime = millis();
         if (newState == BlindMotorState::ENGAGING) {
             engageMotor(moveDirection);
+        } else if (newState == BlindMotorState::MOVING) {
+            firstMovingUpdate = true;
         } else if (newState == BlindMotorState::DISENGAGING) {
             disengageMotor(moveDirection);
-            BMOTOR_TIMESTAMP; Serial.printf("[BlindMotor][DISENGAGING] Entered DISENGAGING state at %lu ms, will disengage for %lu ms\n", stateEntryTime, disengageTimeMs);
+            BMOTOR_TIMESTAMP; Serial.printf("[BlindMotor][DISENGAGING] Entered DISENGAGING state at %lu ms, will disengage for %lu ms\n", stateEntryTime, disengageTimeUsedMs);
         }
     }
 }
@@ -651,6 +695,19 @@ void BlindMotorController::logMove(BlindMoveResult result, uint16_t fromRaw, uin
     entry.engageDetectTime = engageDetectTime;
     entry.disengageTimeUsed = disengageTimeUsed;
     moveLogHead = (moveLogHead + 1) % BLIND_MOVE_LOG_SIZE;
+    lastMoveResult = result;
+}
+
+// Keep the result across sleep/power-off, otherwise a jam would be reported as OK after the next wake-up.
+// Called from loop(), so that the timer task doesn't have to write to flash.
+void BlindMotorController::saveMoveResult() {
+    BlindMoveResult result = lastMoveResult;
+    if (result == savedMoveResult) return;
+    Preferences resultPrefs; // Own handle, prefs may be in use by another task
+    resultPrefs.begin("blindcfg", false);
+    resultPrefs.putUChar("last_result", (uint8_t)result);
+    resultPrefs.end();
+    savedMoveResult = result;
 }
 
 void BlindMotorController::dumpMoveLogToSerial() {
@@ -666,14 +723,13 @@ void BlindMotorController::dumpMoveLogToSerial() {
 uint8_t BlindMotorController::getLastMoveStatus() const {
     if (state == BlindMotorState::MOVING || state == BlindMotorState::ENGAGING || state == BlindMotorState::DISENGAGING)
         return MOVE_STATUS_MOVING;
-    // Check last move result in move log
-    uint8_t idx = (moveLogHead + BLIND_MOVE_LOG_SIZE - 1) % BLIND_MOVE_LOG_SIZE;
-    BlindMoveResult result = moveLog[idx].result;
+    // Check last move result
+    BlindMoveResult result = lastMoveResult;
     if (result == BlindMoveResult::SUCCESS)
         return MOVE_STATUS_OK;
-    if (result == BlindMoveResult::JAMMED || result == BlindMoveResult::STALLED || result == BlindMoveResult::ERROR || result == BlindMoveResult::ABORTED)
+    if (result == BlindMoveResult::JAMMED || result == BlindMoveResult::STALLED || result == BlindMoveResult::ERROR)
         return MOVE_STATUS_TIMEOUT;
-    return MOVE_STATUS_OK; // Default to OK if unknown
+    return MOVE_STATUS_OK; // Default to OK if unknown, or stopped on request
 }
 
 void BlindMotorController::reportStatus() {
@@ -707,6 +763,7 @@ void BlindMotorController::log(const char* fmt, ...) {
 }
 
 void BlindMotorController::startCalibrationSequence() {
+    StateLock lock(stateMutex);
     calibPosIdx = 0;
     calibRunning = true;
     calibStepInProgress = false;
@@ -734,6 +791,10 @@ void BlindMotorController::runCalibrationStep() {
             }
             BMOTOR_TIMESTAMP; Serial.printf("[BlindMotor][CALIB] Moving to %u%%\n", calibrationPositions[calibPosIdx]/10);
             this->commandMove(calibrationPositions[calibPosIdx]);
+            if (state == BlindMotorState::IDLE) { // Already there: no move, so no timing to check
+                calibPosIdx++;
+                return;
+            }
             calibStepStart = millis();
             calibStepInProgress = true;
         } else {
@@ -741,7 +802,8 @@ void BlindMotorController::runCalibrationStep() {
                 int8_t idx = (int8_t)moveLogHead - 1;
                 if (idx < 0) idx += BLIND_MOVE_LOG_SIZE;
                 const BlindMoveLogEntry& entry = moveLog[idx];
-                if (entry.engageDetectTime < 200) {
+                // On a step timeout the move isn't logged yet, so the entry is not from this step
+                if (this->state == BlindMotorState::IDLE && entry.engageDetectTime < 200) {
                     disengageTimeMs /= 2;
                     BMOTOR_TIMESTAMP; Serial.printf("[BlindMotor][CALIB] Disengage time too high (engageDetectTime=%lums), halved to %lums. Restarting calibration...\n", entry.engageDetectTime, disengageTimeMs);
                     saveTiming();
@@ -779,10 +841,9 @@ void BlindMotorController::analyzeCalibrationResults() {
         count++;
     }
     if (count == 0) {
-        BMOTOR_TIMESTAMP; Serial.println("[BlindMotor][CALIB] No valid calibration moves to analyze! Setting engageTimeMs to 5000ms for safety.");
-        engageTimeMs = 5000;
-        disengageTimeMs = 5000;
-        saveTiming();
+        BMOTOR_TIMESTAMP; Serial.println("[BlindMotor][CALIB] No valid calibration moves to analyze! Times not changed. Increase the engage time and try again.");
+        // Older versions saved 5000ms for both times here. That disengage time drags the slats back after
+        // every move, a unit that has it saved needs both times reset in the web portal.
         return;
     }
     uint32_t avg = (engageSum + disengageSum) / (2 * count);
@@ -797,16 +858,19 @@ void BlindMotorController::analyzeCalibrationResults() {
 }
 
 void BlindMotorController::prepareForDeepSleep() {
+    StateLock lock(stateMutex);
     // Detach all tickers to prevent ISR during deep sleep
     pollTicker.detach();
     ewmaTicker.detach();
     // Stop the motor for safety
     stopMotor();
+    state = BlindMotorState::IDLE;
+    saveMoveResult();
 }
 
 CoverState BlindMotorController::getCoverStateRaw() const {
     uint16_t posPercent = readPositionPercent(); // 0-1000
-    const uint16_t percentThreshold = 20; // 2% of 1000
+    const uint16_t percentThreshold = POSITION_TOLERANCE; // 2% of 1000
     // Determine which limit is physically open/closed
     bool openIsHigh = openLimitRaw > closedLimitRaw;
     bool movingTowardOpen = false, movingTowardClosed = false;

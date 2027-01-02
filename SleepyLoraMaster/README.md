@@ -19,6 +19,7 @@ SleepyLoRaMaster is the firmware for the Master actuator device
 3. Connect your master controller hardware (e.g., ESP32 or compatible MCU).
 4. Configure any hardware-specific settings in `platformio.ini` or source files as needed.
 5. Build and upload the firmware using PlatformIO.
+6. Do the [first motor test](../lib/SleepyLoraCommon/README.md#first-motor-test) before mounting the unit. The [motor control notes](../lib/SleepyLoraCommon/README.md) also cover jams, STOP and calibration.
 
 ## Communication Protocol
 - **RS485 UART**: Used to communicate with slave devices. Each slave has a unique address.

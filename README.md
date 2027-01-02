@@ -105,6 +105,7 @@ Your support helps me keep building and maintaining open-source projects like th
   - Gateway: `SleepyLoraGateway/`
   - Master: `SleepyLoraMaster/`
   - Slave: `SleepyLoraSlave/`
+- Before mounting a unit, do the [first motor test](lib/SleepyLoraCommon/README.md#first-motor-test)
 - Configure the Gateway
   - Connect to the SleepyLoraGateway AP (pw: blind1234)
   - Set the WiFi, MQTT and NTP server information.
@@ -145,6 +146,7 @@ Your support helps me keep building and maintaining open-source projects like th
 ## Documentation
 
 - Each firmware folder contains its own README with build and usage instructions.
+- [Motor control notes](lib/SleepyLoraCommon/README.md): jams, STOP, calibration, and a safe first motor test.
 - For wiring, assembly, and setup, see my videos on youtube or open an issue for help.
 
 ---

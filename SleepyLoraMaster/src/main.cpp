@@ -701,6 +701,9 @@ void setup() {
   deviceID += (uint32_t)deviceMac[3] << 8;
   deviceID += (uint32_t)deviceMac[4] << 16;
   deviceID += (uint32_t)deviceMac[5] << 24;
+  // Load the motor settings before the config portal can change and save them
+  actuator.begin();
+
   LOG_INFO("Device ID %08X using frequency %.1f MHz\r\r\n", deviceID, (double)(config_rf_frequency / 1000000.0));
   if (
     ((cpu0WakeupReason == POWERON_RESET || cpu1WakeupReason == POWERON_RESET) && digitalRead(CONFIG_BTN_INPUT) == LOW)
@@ -710,6 +713,7 @@ void setup() {
     ) {
     // Button held during power-on or config missing: start config portal
     LOG_INFO("AP and Webserver started\r\n");
+    ensureVBATOn();  // the position sensor needs power to set the limits
     startConfigAPAndWebserver(actuator);
     configMode = true;
     unsigned long configStartTime = millis();
@@ -735,8 +739,6 @@ void setup() {
     scanUARTSlavesAndPublish();
   }
 
-  actuator.begin();
-
   LOG_INFO("Setup finished\r\n");
   LOG_INFO("millis(): %lu\r\n", millis());
 }
@@ -753,10 +755,10 @@ void loop() {
     if (!loraRXbuffer.isEmpty() && !(timeSync > 0 && buff_size == loraRXbuffer.size())) {
         parsePacket();
     }
+    actuator.saveMoveResult();
     static BlindMotorState lastState = BlindMotorState::IDLE;
     BlindMotorState currentState = actuator.getState();
-    if ((lastState == BlindMotorState::MOVING || lastState == BlindMotorState::DISENGAGING) &&
-        currentState == BlindMotorState::IDLE) {
+    if (lastState != BlindMotorState::IDLE && currentState == BlindMotorState::IDLE) {
         // Move just finished, send final status update
         actuator.reportStatus();
         prepareCommand(BLIND_STATUS, 0, actuator.getCoverState(), actuator.readPositionPercent(), actuator.readPositionRaw(), actuator.getLastMoveStatus());
@@ -1098,7 +1100,9 @@ void prepareCommand(uint8_t prep_command, uint8_t blind_number, uint8_t state, u
           LOG_WARN("ooops.. something messed up\r\n");
       }
       LOG_INFO("Target Position: %.1f%% Current Position: %.1f%% \r\n", targetPos / 10.0f, posCalc / 10.0f);
+      if (blind_command.set_state != 0x03) {  // stop is complete after abortMove
         actuator.commandMove(targetPos);
+      }
       break;
     case SET_PARAMETER:
       LOG_INFO("SET PARAMETER\r\n");
@@ -1205,7 +1209,12 @@ void actionCommand(void) {
           LOG_WARN("ooops.. something messed up\r\n");
       }
       LOG_INFO("Target Position: %.1f%% Current Position: %.1f%% \r\n", targetPos / 10.0f, calcPos / 10.0f);
+      if (blind_command.set_state != 0x03) {  // stop is complete after abortMove
         actuator.commandMove(targetPos);
+      }
+      if (!actuator.isMotorRunning()) {  // nothing to move, so there is no end of move to report
+        prepareCommand(BLIND_STATUS, 0, actuator.getCoverState(), actuator.readPositionPercent(), actuator.readPositionRaw(), actuator.getLastMoveStatus());
+      }
       break;
     case SET_PARAMETER:
       LOG_INFO("SET PARAMETER\r\n");

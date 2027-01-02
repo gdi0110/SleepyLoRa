@@ -91,6 +91,8 @@ public:
     void dumpMoveLogToSerial();
 
     uint8_t getLastMoveStatus() const;
+    // Call from loop(): stores the last move result in NVS when it has changed
+    void saveMoveResult();
 
     void reportStatus();
     bool isMotorRunning() const;
@@ -113,10 +115,10 @@ public:
     void setEngageDetectThreshold(uint16_t threshold) { engageDetectThreshold = threshold; saveAllSettings(); }
     uint16_t getEngageDetectThreshold() const { return engageDetectThreshold; }
     // Set stall delta threshold
-    void setStallDeltaThreshold(uint16_t threshold) { stallDeltaThreshold = threshold; saveAllSettings(); }
+    void setStallDeltaThreshold(uint16_t threshold) { stallDeltaThreshold = threshold; clampSettings(); saveAllSettings(); }
     uint16_t getStallDeltaThreshold() const { return stallDeltaThreshold; }
     // Set/get move time
-    void setMoveTimeMs(uint32_t ms) { moveTimeMs = ms; saveAllSettings(); }
+    void setMoveTimeMs(uint32_t ms) { moveTimeMs = ms; clampSettings(); saveAllSettings(); }
     uint32_t getMoveTimeMs() const { return moveTimeMs; }
     // Set/get engage PWM
     void setEngagePwm(uint8_t pwm) { engagePwm = pwm; saveAllSettings(); }
@@ -201,12 +203,12 @@ public:
     void setPwmAlpha(float val) { pwmAlpha = val; saveAllSettings(); }
     float getPwmAlpha() const { return pwmAlpha; }
     // Adjustable stall sample count
-    void setStallSampleCount(uint8_t count) { stallSampleCount = count; saveAllSettings(); }
+    void setStallSampleCount(uint8_t count) { stallSampleCount = count; clampSettings(); saveAllSettings(); }
     uint8_t getStallSampleCount() const { return stallSampleCount; }
 
     // Set/get engage sample count (for engagement detection)
     void setEngageSampleCount(uint8_t count) {
-        if (count < 2) count = 2;
+        if (count < 2) count = 2; // Clamp first, update() divides by it in the timer task
         if (count > 20) count = 20;
         engageSampleCount = count;
         saveAllSettings();
@@ -252,16 +254,22 @@ private:
     bool engageDetected = false;
     void resetEngageDetection();
 
-    // Stall detection filter
-    static constexpr uint8_t STALL_WINDOW_SIZE = 8;
-    uint16_t stallSamples[STALL_WINDOW_SIZE] = {0};
-    uint8_t stallSampleIdx = 0;
-    uint32_t stallLastCheckTime = 0;
+    // Stall detection: the arm must gain stallDeltaThreshold * stallSampleCount counts every JAM_TIMEOUT_MS
     uint16_t stallDeltaThreshold = 3; // Default, can be tuned
+    uint16_t progressRaw = 0; // Furthest position credited as progress in this move
+    uint32_t progressTime = 0; // When that progress was made
+    bool wasMotorNeeded = false;
+    bool reversedMidMove = false; // Move started in the opposite direction to one still under way
+    bool firstMovingUpdate = true; // Set on every entry to MOVING to reset the per-move control state
 
     // Per-move timing for logging
     uint32_t engageDetectTimeMs = 0;
     uint32_t disengageTimeUsedMs = 0;
+    BlindMoveResult lastMoveResult = BlindMoveResult::NONE; // Kept in NVS, RAM is lost in sleep/power-off
+    BlindMoveResult savedMoveResult = BlindMoveResult::NONE; // Value currently in NVS
+
+    // Commands arrive from the main loop or web server while update() runs in the timer task
+    SemaphoreHandle_t stateMutex = nullptr;
 
     // Time-aware move control
     uint32_t moveStartTime = 0;
@@ -308,11 +316,13 @@ private:
     float derivMax = 30.0f;
     float derivAlpha = 0.12f;
     float pwmAlpha = 0.25f;
-    uint8_t stallSampleCount = 8; // Default, adjustable
+    uint8_t stallSampleCount = 3; // Default, adjustable
 
     // Internal helpers
     void setState(BlindMotorState newState);
     void startMove();
+    void finishMove(BlindMoveResult result);
+    int32_t movedRaw() const;
     void stopMotor();
     void engageMotor(ActuatorDirection dir);
     void disengageMotor(ActuatorDirection dir);
@@ -328,6 +338,7 @@ private:
     // Persistent storage
     void saveLimits();
     void saveTiming();
+    void clampSettings();
     void loadAllSettingsInternal();
     void saveAllSettingsInternal();
 

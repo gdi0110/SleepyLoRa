@@ -115,4 +115,5 @@ These come from a 3D model of both units. Some module sizes are taken from drawi
 - **Potentiometer:** by measurement the handle sticks out about 1 mm past the arm. Plan to trim about 1.5 mm off the tip.
 - **Motor driver and RS485 modules:** they mount on the back of the board, even though their outlines are printed on the front. Match the pin names before soldering.
 - **Slaves:** set each slave's number one at a time, before they share a cable.
+- **First motor run:** follow the [first motor test](../lib/SleepyLoraCommon/README.md#first-motor-test), ready to cut the power.
 - **Several shutters on one master:** they share one booster rated for about 1 A. Stagger their moves until you have tested more than one moving together.

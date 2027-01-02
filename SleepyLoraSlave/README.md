@@ -22,6 +22,7 @@ SleepyLoraSlave is the firmware for the slave blind actuator in the SleepyLora B
 3. Connect your slave hardware (e.g., ESP32-C3 or compatible MCU).
 4. Configure any hardware-specific settings in `platformio.ini` or source files as needed.
 5. Build and upload the firmware using PlatformIO.
+6. Do the [first motor test](../lib/SleepyLoraCommon/README.md#first-motor-test) before mounting the unit. The [motor control notes](../lib/SleepyLoraCommon/README.md) also cover jams, STOP and calibration.
 
 ## Configuration & Usage
 - Connect the slave to the master using a flat 6-core telephone cable (terminated with 4-pin JST XH2.54 connectors).
