@@ -24,7 +24,7 @@ The $30-60 is an estimate for both boards, delivered. Don't order the older slav
 | Item | Store | Needed | Order | Cost |
 |---|---|---|---|---|
 | [Heltec Wireless Stick Lite V3](https://heltec.org/project/wireless-stick-lite-v2), **902-928 MHz** (the link says v2, but it is the V3) | Heltec | 3 | 3 | $50.70 |
-| [Antenna, TX915-PCB-7505](https://ebyteiot.com/products/ebyte-fpc-pcb-built-in-antenna-433-868-915mhz-2-4-5-8ghz-small-size-reliable-performance-ufl-stable-signal-module-installation) | Ebyte | 2 | 2 | $0.98 |
+| [Antenna, TX915-PCB-7505](https://ebyteiot.com/products/ebyte-fpc-pcb-built-in-antenna-433-868-915mhz-2-4-5-8ghz-small-size-reliable-performance-ufl-stable-signal-module-installation) | Ebyte | 3 | 3 | $1.47 |
 | [2000 mAh battery, 1.25 mm plug](https://makernova.io/products/makernova-2000mah-rechargeable-battery-with-jst-1-25-connector-for-meshtastic-heltec-lilygo-arduino-and-other-devices) | MakerNova | 2 | 2 | $15.98 |
 | [N20 motor](https://chancsmotor.com/product/n20-dc-3v-motor/), **3 V, 30 RPM** | CHANCS | 6 | 6 | $53.40 |
 | [DRV8833 motor driver](https://diyables.io/products/drv8833-dual-motor-driver-module-dc-motor-driver-board-presoldered-pins-3v-10v-input) | DIYables | 6 | 2 x 5-pack | $17.98 |
@@ -33,9 +33,24 @@ The $30-60 is an estimate for both boards, delivered. Don't order the older slav
 | [MAX3485 RS485 module](https://www.aliexpress.com/item/1005006186051306.html) | AliExpress | 6 | 6 | about $11 (estimate) |
 | [Flat 6-wire phone cable, 25 ft](https://www.cablewholesale.com/specs/telephone-cable/8102-66225.htm) | CableWholesale | 4 runs | 1 | $3.27 |
 
+- **Heltec boards:** one for each master and one for the gateway. They often come without pins soldered. That is right for the gateway, but each master needs two 20-pin, 2.54 mm male headers soldered on. Check whether the seller includes them; if not, buy four.
 - **RS485 module:** this listing could not be opened to check it. Buy it only if the photo shows EN, VCC, RXD, TXD, GND on one side, GND, A, B on the other, and no screw terminals. The right board is blue and marked "RS485 V2.05". The DIYables "MAX3485" pack has the wrong chip and pins.
 - **Cable:** measure the walls first. 25 ft has to cover all four runs.
 - **Backup motor:** [Precision Mini Drives](https://precisionminidrives.com/product/miniature-dc-gear-motor-3v-6v-12v-model-nfp-ga12-n20-ce), $10.00 each. Choose 3 V and 30 RPM.
+
+## The gateway
+
+The gateway is the third Heltec board. It links the masters' LoRa radio to your WiFi and Home Assistant. You need one for the whole house, and it uses no custom PCB, motor or battery.
+
+| Item | Where it comes from |
+|---|---|
+| Heltec board, without pins | 1 of the 3 above |
+| LoRa antenna | 1 of the 3 above |
+| Printed case | [Gateway case](../3d_prints/Gateway/README.md), two parts, about 50 minutes. Use *Save As Mesh* in Fusion to get them |
+| M2 x 8 mm countersunk screw | The M2 screw kit below |
+| USB-C cable and 5 V phone charger, 1 A or more | Not priced here; most homes have a spare |
+
+It stays plugged into USB-C all the time. You also need Home Assistant with an MQTT broker.
 
 ## DigiKey
 
@@ -58,7 +73,7 @@ The contacts need a crimping tool, such as [the one the project recommends](http
 |---|---|---|---|---|
 | [M1 x 10 mm pins](https://www.walmart.com/ip/Uxcell-50pcs-Dowel-Pins-M1-1mm-x-10mm-304-Stainless-Steel-Cylindrical-Shelf-Support-Peg-Pin-Rod-Fasten-Elements-Metal-Devices-Wood-Furniture-DIY-Inst/16314955552) | Walmart | 12 | 1 x 50 | $8.13 |
 | [M2 pins](https://www.ebay.com/itm/184026473988), choose **20 mm** | eBay | 12 | 2 x 10 | $3.98 |
-| [M2 countersunk screw kit](https://www.walmart.com/ip/800Pcs-Small-M2-Self-Tapping-Screws-Assortment-Kit-Countersunk-Phillips-Flat-Head-Wood-Screws-M2-4mm-5mm-6mm-8mm-10mm-12mm-16mm-20mm/2651801029) | Walmart | 18 x 5 mm, 6 x 12 mm, 12 x 16 mm | 1 kit | $10.00 |
+| [M2 countersunk screw kit](https://www.walmart.com/ip/800Pcs-Small-M2-Self-Tapping-Screws-Assortment-Kit-Countersunk-Phillips-Flat-Head-Wood-Screws-M2-4mm-5mm-6mm-8mm-10mm-12mm-16mm-20mm/2651801029) | Walmart | 18 x 5 mm, 1 x 8 mm, 6 x 12 mm, 12 x 16 mm | 1 kit | $10.00 |
 | [M2 x 10 pan-head screws with washers](https://www.walmart.com/ip/Uxcell-M2-x-10mm-304-Stainless-Steel-Phillips-Pan-Head-Screws-Nuts-w-Washers-40-Sets/794833641) | Walmart | 6 | 1 x 40 sets | $9.99 |
 | [M3 x 6 countersunk hex screws](https://www.ebay.com/itm/M3-x-6mm-Qty-10-DIN-7991-FLAT-HEAD-Cap-Screws-FHCS-Stainless-Steel-A2-70-/121381351049) | eBay | 12 | 2 x 10 | $9.26 |
 
@@ -75,7 +90,7 @@ Wait until a master is working. The leads between the battery, charger and Helte
 
 The motor's fit in the printed 12-tooth gear is untested, so consider ordering in two steps:
 
-1. **First:** the PCBs, the DigiKey parts, the screws and pins, the driver and booster packs, 2 Heltec boards, 1 motor, 1 battery, 1 antenna and 1 RS485 module.
+1. **First:** the PCBs, the DigiKey parts, the screws and pins, the driver and booster packs, 2 Heltec boards (one is the gateway), 1 motor, 1 battery, 2 antennas and 1 RS485 module.
 2. **Once that shutter works:** everything else.
 
 ## Fit notes for assembly
@@ -83,6 +98,7 @@ The motor's fit in the printed 12-tooth gear is untested, so consider ordering i
 These come from a 3D model of both units. Some module sizes are taken from drawings and photos, so measure the real parts before soldering.
 
 - **Master button:** on PCB V2.2 the 6 x 3.5 mm button clears the Heltec by about 1.7 mm and the RS485 module by about 1.1 mm. It goes on the same side as those modules, and either way round works.
+- **Gateway:** leave its Heltec without pins, or it won't fit the printed case.
 - **Header pins:** trim them to about 2 mm on the cover side of the PCB, at least on the Heltec and the master's RS485 module.
 - **Master capacitors C1 and C2:** they sit on the cover side, so keep them under 6 mm tall.
 - **Master cable:** J2 and J3 carry the same signals. J3 has more room for the wires.

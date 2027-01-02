@@ -23,6 +23,12 @@ SleepyLoraGateway is the gateway firmware for the SleepyLora Blinds System. It a
 4. Configure WiFi, MQTT, and LoRa region in the web portal after flashing.
 5. Build and upload the firmware using PlatformIO.
 
+## Hardware
+- One Heltec Wireless Stick Lite V3 with a LoRa antenna. No custom PCB or battery is needed.
+- Powered through its USB-C socket from any 5 V phone charger. It has to stay plugged in.
+- A [printable case](../3d_prints/Gateway/README.md) is available for a board without header pins. Use *Save As Mesh* in Fusion to get the two parts.
+- The USER button opens the setup WiFi network with a short press. Holding it for more than 5 seconds erases all settings, including the security keys.
+
 ## Configuration & Usage
 - After flashing, connect to the "SleepyLoraGateway" WiFi AP (password: blind1234).
 - Access the web portal to set up WiFi, MQTT, NTP, and LoRa region.

@@ -61,6 +61,10 @@ The sizes come from the clamp models. Which strip each style suits is worked out
 
 **Actuator arm:** left and right of the slats are as seen from inside the room. The left arm matches the installation photo in the [resin printing instructions](3D%20Printing%20Instructions%20for%20SleepyLoRa%20Plantation%20Shutter%20Actuator.pdf). The right arm's position is worked out from its shape, so check it against your shutter before mounting.
 
+### One gateway case for the whole house
+
+The gateway is a separate Heltec board that stays plugged into USB. Its two-part case is in [Gateway/](Gateway/README.md) and takes about 50 minutes and 24 g of PETG. Open the design in Fusion and use *Save As Mesh* on each part. It has not been test-printed yet.
+
 ### Optional
 
 - **Different Clamp 1:** [FDM_Kobra_S1/Clamp_1_M3_screw_option.stl](FDM_Kobra_S1/Clamp_1_M3_screw_option.stl) replaces the original Clamp 1 and uses an M3 x 10 screw instead of the plastic pin. It needs no rotation.

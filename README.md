@@ -41,6 +41,7 @@ Your support helps me keep building and maintaining open-source projects like th
 - **Gateway**:  
   Heltec Wireless Stick Lite V3, Connects to WiFi and MQTT, relays commands between Home Assistant and LoRa network. 
   Exposes a web portal for configuration and security key generation
+  Powered by USB-C, no PCB needed. To print its case, use *Save As Mesh* in Fusion, see `3d_prints/Gateway/`
 
 - **Master**:  
   Blind actuator with a Heltec Wireless Stick Lite V3, voltage booster, motor driver, position sensor and RS485 module.
@@ -77,7 +78,7 @@ Your support helps me keep building and maintaining open-source projects like th
 ## Project Structure
 
 - **3d_prints/**  
-  STL files for all mechanical parts 
+  STL files for the actuator parts, and the guide for the gateway case (use *Save As Mesh* in Fusion) 
 
 - **Electronics/**  
   KiCad schematics, PCB layouts, and Gerber files for the master and slave boards.
