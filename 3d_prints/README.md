@@ -53,17 +53,23 @@ Print everything in this table. One full set takes about 6½ hours and 52 g of P
 | A | 5.6 mm, measured at the deepest part of the notch | 2.2 mm |
 | B | 5.6 mm | 3.0 mm |
 
-The strip must be slightly smaller than these sizes. For Style A, the notch must also be at least 19 mm long. If your shutters have a different strip, or a rod down the front, neither style will fit as it is.
+The strip must be slightly smaller than these sizes. For Style A, the notch must also be at least 19 mm long. If your shutters have a different strip, neither style will fit as it is.
+
+**Shutters with a tilt rod down the front** need the [slat clamp](Slat_clamp/README.md) instead of Clamp 1 and the Clamp Style. It also changes which arm to print, so read that guide first.
 
 ![Clamp Style A on a strip with curved notches, and Clamp Style B on a strip with a straight edge, each shown pulled apart, clamped on and cut through](FDM_Kobra_S1/images/clamp-styles.png)
 
 The sizes come from the clamp models. Which strip each style suits is worked out from their shapes and the installation photo, not from the designer's instructions.
 
-**Actuator arm:** left and right of the slats are as seen from inside the room. The left arm matches the installation photo in the [resin printing instructions](3D%20Printing%20Instructions%20for%20SleepyLoRa%20Plantation%20Shutter%20Actuator.pdf). The right arm's position is worked out from its shape, so check it against your shutter before mounting.
+**Actuator arm:** left and right of the slats are as seen from inside the room. The left arm matches the installation photo in the [resin printing instructions](3D%20Printing%20Instructions%20for%20SleepyLoRa%20Plantation%20Shutter%20Actuator.pdf). The right arm's position is worked out from its shape, so check it against your shutter before mounting. **With the slat clamp, the arm choice is the other way round.** See [which version and which arm](Slat_clamp/README.md#which-version-and-which-arm).
 
 ### One gateway case for the whole house
 
 The gateway is a separate Heltec board that stays plugged into USB. Its two-part case is in [Gateway/](Gateway/README.md) and takes about 50 minutes and 24 g of PETG. Open the design in Fusion and use *Save As Mesh* on each part. It has not been test-printed yet.
+
+### For shutters with a front rod
+
+The [slat clamp guide](Slat_clamp/README.md) covers the clamp, the rod test clips and their print settings. Each clamp takes about 1 h 34 min and 25 g of PETG, including a throwaway cylinder that lets its small pin cool. Use *Save As Mesh* in Fusion to get the files. Print one and try it before making the rest.
 
 ### Optional
 

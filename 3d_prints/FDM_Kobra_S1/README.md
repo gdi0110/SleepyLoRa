@@ -11,6 +11,7 @@ The pictures are computer renderings made from the part files and the sliced pri
 | Watch out for | What goes wrong | See |
 |---|---|---|
 | Layer time set too short in the filament preset | Gear teeth print incomplete | [Layer time](#layer-time) |
+| A tall part with a tiny top, such as the slat clamp's pin, printed alone | The top stays soft and melts out of shape | [Small tops](#small-tops) |
 | Default wall width on the gears | Teeth print barely attached | [Gear walls](#gear-walls) |
 | Clamp plates printed upright | They are weaker at the thin neck | [Clamp plates](#clamp-plates) |
 | Support left in the Gear Cage or Body | The gears rub, or the cage won't seat | [Cleaning up](#cleaning-up) |
@@ -120,6 +121,10 @@ Files marked **FDM** are in this folder and already turned the right way up. The
 In the filament preset, open *Cooling* and set the *Layer time* under *Max fan speed threshold* to **12 seconds**. Keep *Slow printing down for better layer cooling* on.
 
 Some PETG presets use a much shorter time. With 1 second, the gear teeth were drawn at about 130 mm/s and some did not print fully. After slicing, set the preview colours to *Speed*: the gear walls should show roughly 30 to 50 mm/s, not over 100.
+
+### Small tops
+
+The 12-second layer time can't help when the last layers are tiny, because the printer is already at its slowest allowed speed. Print something just as tall beside the part, such as a cylinder, so the nozzle moves away between layers. The [slat clamp guide](../Slat_clamp/README.md#print-a-cylinder-next-to-the-clamp) shows how.
 
 ### Gear walls
 

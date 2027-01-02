@@ -78,7 +78,7 @@ Your support helps me keep building and maintaining open-source projects like th
 ## Project Structure
 
 - **3d_prints/**  
-  STL files for the actuator parts, and the guide for the gateway case (use *Save As Mesh* in Fusion) 
+  STL files for the actuator parts, and guides for the gateway case and for the slat clamp, for shutters with a tilt rod down the front (use *Save As Mesh* in Fusion for both) 
 
 - **Electronics/**  
   KiCad schematics, PCB layouts, and Gerber files for the master and slave boards.

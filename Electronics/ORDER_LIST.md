@@ -73,9 +73,11 @@ The contacts need a crimping tool, such as [the one the project recommends](http
 |---|---|---|---|---|
 | [M1 x 10 mm pins](https://www.walmart.com/ip/Uxcell-50pcs-Dowel-Pins-M1-1mm-x-10mm-304-Stainless-Steel-Cylindrical-Shelf-Support-Peg-Pin-Rod-Fasten-Elements-Metal-Devices-Wood-Furniture-DIY-Inst/16314955552) | Walmart | 12 | 1 x 50 | $8.13 |
 | [M2 pins](https://www.ebay.com/itm/184026473988), choose **20 mm** | eBay | 12 | 2 x 10 | $3.98 |
-| [M2 countersunk screw kit](https://www.walmart.com/ip/800Pcs-Small-M2-Self-Tapping-Screws-Assortment-Kit-Countersunk-Phillips-Flat-Head-Wood-Screws-M2-4mm-5mm-6mm-8mm-10mm-12mm-16mm-20mm/2651801029) | Walmart | 18 x 5 mm, 1 x 8 mm, 6 x 12 mm, 12 x 16 mm | 1 kit | $10.00 |
+| [M2 countersunk screw kit](https://www.walmart.com/ip/800Pcs-Small-M2-Self-Tapping-Screws-Assortment-Kit-Countersunk-Phillips-Flat-Head-Wood-Screws-M2-4mm-5mm-6mm-8mm-10mm-12mm-16mm-20mm/2651801029) | Walmart | 18 x 5 mm, 1 x 8 mm, 18 x 12 mm, 12 x 16 mm | 1 kit | $10.00 |
 | [M2 x 10 pan-head screws with washers](https://www.walmart.com/ip/Uxcell-M2-x-10mm-304-Stainless-Steel-Phillips-Pan-Head-Screws-Nuts-w-Washers-40-Sets/794833641) | Walmart | 6 | 1 x 40 sets | $9.99 |
 | [M3 x 6 countersunk hex screws](https://www.ebay.com/itm/M3-x-6mm-Qty-10-DIN-7991-FLAT-HEAD-Cap-Screws-FHCS-Stainless-Steel-A2-70-/121381351049) | eBay | 12 | 2 x 10 | $9.26 |
+
+**For shutters with a front rod:** the [slat clamp](../3d_prints/Slat_clamp/README.md) uses two of the M2 x 12 mm countersunk screws and one M2 x 10 mm pan-head screw with its washer. Six clamps need 12 and 6, which are included above. The 18 x 5 mm screws are only for the original Clamp Styles. Also buy a roll of thin double-sided tape, about 0.1 mm thick. It isn't priced here.
 
 ## Optional solar, one set per master
 
